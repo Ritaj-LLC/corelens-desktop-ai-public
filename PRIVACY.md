@@ -41,15 +41,20 @@ Corelens talks to the network only to do something you set up:
   press *Check for updates*, or at start if you turn that on (it is off
   until you do). That one request carries your computer's address and the
   updater's name, as any request to a web server does, and nothing about
-  you or your work. The Mac App Store edition never makes it: the store
+  you or your work. If you then install the release, the installer is
+  downloaded from Ritaj LLC's installers on GitHub. That request carries
+  the same, and a pass built into the application that lets a copy of it
+  fetch installers; the pass is the same in every copy and says nothing of
+  who you are. The Mac App Store edition makes neither request: the store
   keeps that copy up to date.
 - **A shared folder.** If you choose a company folder to keep projects in,
   the application writes your projects there. Who can read that folder is up
   to you and your organisation.
 - **An AI provider,** if you turn an AI feature on. See the next section.
 
-The update check is the only one of these that reaches Ritaj LLC, and it
-carries nothing you do in the application.
+The update check, and the download if you install an update, are the only
+ones of these that go to Ritaj LLC's own addresses, and they carry nothing
+you do in the application.
 
 ## AI features
 
@@ -58,6 +63,12 @@ a way for an AI assistant on your computer to use Corelens. **Both are off
 until you turn them on** in *Settings → AI*, and the application works the
 same without them. Neither sends anything to Ritaj LLC.
 
+- **You are asked first.** Turning the chat on asks you, naming the
+  provider and saying what a question sends, and nothing is turned on until
+  you agree. You are asked again when you choose another provider or change
+  its address, before the next question goes there. Turning on assistants
+  asks once, saying what an assistant is given and that it passes that on
+  to its own provider.
 - **The chat (*Ask AI*).** While it is off, the application makes no request
   to any AI provider. When you turn it on, it talks to the one provider you
   choose: Anthropic, OpenAI or a compatible server at an address you enter,
@@ -88,7 +99,9 @@ same without them. Neither sends anything to Ritaj LLC.
 - **Logins and keys.** Saved logins are used to log in to your devices and
   are never given to a model. A provider's API key is kept in the system's
   keychain and is sent only to that provider's address, which for OpenAI is
-  the address you set.
+  the address you set. *Test connection* and *Refresh models* send it there
+  when you press them, with nothing of your project or your conversation;
+  they are not asked about first.
 - **Changing provider.** The conversation belongs to the project, not to the
   provider. After you change provider, your next question sends that
   project's kept conversation to the new one. Clear the chat first if you do
@@ -143,4 +156,4 @@ Questions about this policy: open an issue on the publisher's page for
 Corelens Desktop AI,
 https://github.com/Ritaj-LLC/corelens-desktop-ai-public/issues.
 
-*Last updated 30 November 2026.*
+*Last updated 1 December 2026.*
