@@ -1,0 +1,1779 @@
+# Release notes
+
+Newest first.
+
+## 2.22.14 — 2026-11-30
+
+Secrets that FortiOS writes under other words are removed before a
+configuration is kept or sent to an AI provider, what a model wrote into a
+tool call is redacted like everything else, and the update check and the
+application's links move to the publisher's own addresses. Each fault was
+reproduced by a test before it was fixed.
+
+**Install this one by hand.** A copy installed before this release cannot
+find it: its update check asks an address that no longer answers.
+
+**Fixed: what is removed before a configuration is kept or sent**
+- **A FortiOS SNMP community.** FortiOS writes a community as the name of
+  its entry: `set name` under `config system snmp community`. It stayed in
+  a backup and could reach an AI provider. It is removed there, and a
+  `set name` anywhere else is left alone.
+- **FortiOS keys under seven other words**: an SNMPv3 user's two passwords
+  (`auth-pwd`, `priv-pwd`), a manual IPsec key's two halves (`authkey`,
+  `enckey`), an OSPF interface's key (`authentication-key`, `md5-key`) and
+  a key chain's string (`key-string`). These rules are written from
+  Fortinet's command reference, not from a captured device.
+- **What a model wrote into a tool call.** A conversation goes back to the
+  provider whole at every question, and to another provider after you
+  change provider. The arguments of the calls in it, such as the commands
+  of a change the model proposed, now pass the same removal as everything
+  else. A provider's own blocks cannot be edited, so where the removal
+  would change one, that message is sent in its plain form instead.
+
+**Fixed: what the application says the AI features send**
+- **Your documents.** Settings and the guides said that only the sections
+  a search returns are sent. A model can also read a document, whole or in
+  part, and list the documents' names; they say so now.
+- **Ollama.** The chat guide said that with Ollama nothing leaves the
+  computer. That holds while Ollama's address is this computer, which it
+  is unless you change it.
+- **A proposed change.** The approval dialog and the guides said nothing
+  is sent to a device until you approve. Corelens logs in and reads the
+  running configuration first, to show you what would change; it is the
+  configuration commands that wait for you.
+
+**Fixed**
+- **The bridge for AI assistants where the data folder's path is long.**
+  On a Mac or Linux the bridge is a Unix socket, whose name may be 103
+  bytes at most. With a data folder deeper than that, no assistant could
+  connect. The socket is then kept in a short folder of your account's
+  own, and both sides find it from the data folder.
+
+**Changed: where the application asks and links**
+- **The update check asks `updates.ritajit.com`**, the publisher's update
+  address, where it asked GitHub. As before it asks only when you press
+  *Check for updates*, or at start if you turned that on. Nothing is
+  published at that address yet: until it is, the check says the address
+  could not be reached, and a new version comes from the publisher.
+- **The publisher's page is
+  `github.com/Ritaj-LLC/corelens-desktop-ai-public`.** *About*, the
+  licence and the privacy policy's contact name it. The licence, the
+  third-party notices and the privacy policy are there.
+- **The licence no longer says the source code is published.** It is not.
+  The terms are otherwise the same.
+- **The privacy policy names the update check as the one request that
+  reaches the publisher**, and says what it carries: this computer's
+  address and the updater's name, as any request to a web server does.
+
+## 2.22.13 — 2026-11-30
+
+On a Mac the application now sends its own pings and traceroutes, the
+publisher is Ritaj LLC, and there is a privacy policy that says what the
+AI features send. One security update to the SSH key exchange.
+
+**Changed: on a Mac**
+- **A ping and a traceroute are sent by the application itself.** It used
+  to start the system's `ping` and `traceroute` for each one. Those are
+  still used where macOS refuses the application's own socket. Results
+  read the same.
+- **An address on your own subnet that nothing answers for is
+  "Destination unreachable".** macOS reports it as "Host is down", which
+  is an address out of reach and not a refusal to send.
+- **Looking a name up is inside the check's timeout.** A check of a host
+  name ends when its timeout does, also where the resolver never answers.
+- **A trace of a name nobody knows says so**, as "Host name could not be
+  resolved".
+- **macOS says why the application asks for the local network** when it
+  asks: to reach the devices you point it at. Refusing stops discovery
+  and checks of devices on your local network, and nothing else.
+
+**Security**
+- **The SSH key exchange's `curve25519-dalek` moves to 5.1.0**, which
+  fixes a wrong result from scalar multiplication on processors with
+  AVX-512.
+- **The installed program carries no source map and no debug
+  information**, and the build stops if either is found in what it is
+  about to ship.
+
+**Changed: who publishes it**
+- **The publisher is Ritaj LLC**: in the licence, in *About*, and as the
+  installer's publisher and copyright. The licence's terms are the same:
+  free to use and to pass on unchanged, never for a fee. Its identifier
+  in the package files is now `LicenseRef-Ritaj-Free-Proprietary`.
+
+**New**
+- **A privacy policy, `docs/PRIVACY.md`.** Corelens collects nothing and
+  nothing goes to the publisher. It says what stays on your computer,
+  what the application sends and only when you ask, and for the AI
+  features: which provider a question goes to, what a question carries,
+  what the tools can read, what is removed first and what is not.
+- **The database gains one table (schema 14), empty in this download.**
+  It is where an edition that runs inside the Mac App Store's sandbox
+  keeps the folders you pick, so that it can open them again after a
+  restart. That edition is not released.
+
+## 2.22.12 — 2026-11-29
+
+An exported diagram now shows what the screen shows, and what is written
+on a link can be read wherever it is. Each fault was reproduced by a test
+before it was fixed.
+
+**Fixed: exported diagrams**
+
+This is every export of a diagram: SVG, PNG, PDF, the offline HTML page
+and the diagram pages of the PDF report.
+
+- **A note's text is whole.** Each line was cut to the note's width with
+  "…", so a note of sentences lost most of what it said. It is wrapped to
+  the note as the note wraps it on the canvas, bullets and numbers with
+  their text hanging beside them. A note too small for its text shows
+  what fits and marks that there is more.
+- **A device's name is on as many lines as the canvas writes it on.** A
+  name with its AS number or its role after it was cut to one line.
+- **What is written on a link is text, not a box.** Each label was an
+  opaque box with a border: two near each other hid one another, and a
+  long one was a bar across the drawing. Labels and port names are now
+  written as the canvas writes them, with a halo that cuts the line
+  behind the letters, and every label is drawn over every line.
+- **A label or a port's name you dragged along its link is exported where
+  you put it.** It went back to its resting place.
+- **Text written straight on a line is exported.** None of it was.
+
+**Changed: link labels**
+- **Line breaks in a label are lines.** In the inspector's *Centre label*
+  box, Enter starts another line, and each line is written under the
+  last, centred on the link, on the canvas and in every export. A label
+  that already held line breaks (one drawn by a tool, a clause to a line)
+  used to be run together into a single line as long as the page. A label
+  of one line is exactly as it was.
+- **Two labels that would be written on one another are set apart.** The
+  later one goes on the nearest free line of space, under or over, by the
+  same rule on the canvas and in exports. A label you have dragged stays
+  where you put it, and the others keep off it.
+
+**macOS**
+- Where Apple has not answered within a quarter of an hour of the build,
+  the app is packaged from what was already built, signed with the
+  Developer ID and not notarized, and the build says whether it is the
+  same program Apple was sent. If it is, a Mac that is online finds it
+  notarized from the moment Apple accepts it. `docs/INSTALL-MACOS.md` says
+  how to tell which you have.
+
+## 2.22.11 — 2026-11-29
+
+Found by reading the rest of the app for faults: what is collected from
+devices and the path through it, import and export, terminals and Meraki,
+the changes the AI proposes, the address register and racks, the path
+tools, the window itself, and what the app says it does and did not. Each
+was reproduced by a test before it was fixed. With this release every part
+of the app has been read once.
+
+**Fixed: safety**
+- **"Are you sure?" is asked.** In the installed application, removing a
+  rack, a site or tenant in use, or a custom field went ahead with no
+  question: the question was put to the engine, which answers later, and
+  the answer was read at once as yes. Each is now asked in the window's
+  own dialog, as is deleting a saved login and clearing the AI's record.
+- **Roll back works for a change that altered only a password, key or
+  community.** It said "Already as it was" and sent nothing.
+- **A change that takes away the management interface asks for the
+  device's name however it is written**: `no interface vlan 10`, `default
+  interface`, a shortened keyword, a range or list that holds it, the
+  interface a sub-interface rides on, the management VLAN inside a list.
+- **More secrets are removed before a configuration is kept**: a
+  password, secret or key that is not the first word of its line (`ppp
+  chap password 0`, `ip ftp password 7`, `crypto isakmp key 0 … address`),
+  an IS-IS password, a group's key, a MACsec key, an IOS XR interface key,
+  a FortiGate's private key whole, and what a show command prints of a key
+  chain or an SNMP community.
+- **A login that lands after its tab or its project was closed is ended.**
+  It stayed logged in with no tab.
+- **A right-click paste goes into an open session only**, each line ended
+  by one Enter, as a keyboard paste does.
+- An identifier that is not one line is refused before anything is sent to
+  Meraki, and a name that begins with `=` in the path's CSV is kept from
+  being run as a formula.
+
+**Changed: what you will notice**
+- **The PDF report's results come from what was recorded.** They were the
+  last 120 samples of the session in progress: a report made after Stop
+  read "Not checked, Not run" throughout, and Monthly health gave 100% to
+  a check that had been down for six hours two weeks before. They are now
+  the last run of checks (everything kept, for Monthly health), with the
+  period printed on the page and availability to two decimals.
+- **The report's changes compare the last two crawls that ran to their
+  end**, and say which. A crawl cut off after three devices used to report
+  the rest of the network as gone.
+- **What a backup says of a device without failing it** (a startup
+  configuration that was skipped, SNMP given up for SSH) is listed with
+  the run's results. It used to be written over at once.
+- **What is reported is shown wherever you are**: a login that is missing,
+  a check that could not start or an export that failed appears on the
+  folded dock and along the bottom of the full screens, not only inside
+  the open dock.
+- **In the address register, "Hold as" is chosen from the three kinds
+  there are**, a range that sits in no subnet is refused, and an import or
+  an ingest is one step of undo.
+- **A lifecycle table says which heading it read as which date.**
+- A diff longer than is drawn says how many lines are left out and offers
+  the rest; a path check that was never made says "Not checked".
+- **The macOS build is signed with a Developer ID** (it was signed ad
+  hoc), and notarized when Apple answers within a quarter of an hour of
+  the build. `docs/INSTALL-MACOS.md` says how to tell which you have.
+  macOS 11 is the oldest that can run it.
+
+**Fixed: backups and comparisons**
+- **Devices sent from a crawl's review to be backed up are backed up.**
+  Those not drawn on the diagram left the Backups list as they arrived;
+  the button still read "Back up 3" and a press did nothing.
+- **A Nexus is no longer "changed at last backup" after every backup**,
+  nor listed as changed between any two runs: the line it writes for the
+  time its configuration was read is not compared. The file is kept as
+  the device printed it.
+- **Two devices that share a name are each compared with themselves**
+  between two crawls, by serial, or by name and address.
+- **A lifecycle table's end of support is read from the column that says
+  so**, not from the date the end was announced.
+
+**Fixed: terminals and Meraki**
+- **A session is heard whatever the window is showing.** Output that came
+  while another tab was in front was lost, and a tab went on saying "open"
+  over a session that had ended.
+- **A transcript holds finished lines.** A backspace, a pager erasing its
+  prompt and a line drawn again are written as they ended up, and a
+  transcript goes on in the same file when its session is reopened.
+- Changing the font tells the device the new window size, and a character
+  whose bytes arrive in two pieces is drawn whole.
+- **A Meraki backup reads every switch of a network.** It stopped at the
+  thirtieth and counted itself complete. The health check's report says
+  what the run could not read and "N of M switches" where fewer had their
+  ports read, and judges this network's uplink loss, not the whole
+  organisation's.
+
+**Fixed: what is collected, and the path through it**
+- **Two firewall clusters that draw the same virtual MACs are two
+  devices.** They were folded into one, and a path was decided on it.
+- **A FortiGate is the gateway of its own subnets.** Its kernel table is
+  filed in the unit's own routing instance, so a trace from its LAN no
+  longer ends before it begins; a virtual IP read over REST is the
+  destination NAT rule it is; and its HTTP service is TCP 80.
+- **A Nexus's ARP entries and routes, and an Arista's routes, reach their
+  tables** when the device lists them under its VRFs.
+- **Path-Trace follows a route as the device would**: a route to Null0
+  drops the packet there, a static route that names only an interface goes
+  to whoever is on it, a route with several next hops keeps them, a path
+  to an address a crawled device holds ends on that device, and a device
+  whose routes were never read says so.
+- On the Tracert tab a hop is named by the device that holds its address,
+  and with a VRF named a device's own traceroute is not asked for, since
+  it would run in the global table.
+- SONiC on an Arista switch is read as SONiC.
+
+**Fixed: the address register and racks**
+- **A subnet's next free address skips the subnets inside it.** It could
+  offer an address a router was on in a smaller subnet.
+- **With one subnet chosen, a bulk action changes the addresses listed**,
+  not every matching address in the register.
+- **The same address or subnet in two routing tables** no longer stops
+  either from being added or edited, and what is added from a subnet's row
+  is in that subnet's routing table.
+- A PDU's rating is not counted in what a rack draws; a patch panel, a PDU
+  or a reservation dragged to another rack arrives whole; racks built from
+  the devices leave what a rack already holds where it is.
+
+**Fixed: import and export**
+- **The PDF report prints a table cell on as many lines as it takes.** A
+  long address or port name was cut short.
+- **A link's label and ports survive draw.io and Visio**, out and back.
+- **Exporting every page gives each file a name of its own**; pages whose
+  names came to the same letters were written over one another.
+- Two library shapes with one file name in different folders are two
+  shapes; a project package holds what is on the screen; a NetBox file
+  that begins with a byte-order mark is read.
+
+**Fixed: the AI's changes and Diagnose**
+- **"Every line took effect" judges how each setting ends.** A port that
+  was bounced, a VLAN added to a trunk and a default the device does not
+  print are no longer reported as failures, and a notice a device prints
+  beside a line it took is not a refusal.
+- The conversation sent to a provider is whole after a turn was stopped in
+  the middle of a tool call, and after two hundred messages.
+- **Diagnose runs on the devices selected.** Choosing "The selected
+  devices" before selecting any left Run disabled for good.
+- A diagnosis nobody is carrying out no longer stops another from
+  starting.
+
+**Fixed: on a Mac**
+- Print goes to the application's own print, Command+click adds to a
+  selection, a pinch zooms the diagram and the racks, a view's name is
+  asked for in the window, and a link in About or the guide opens in the
+  system's browser. These were written from the engine's own sources and
+  have not yet been tried on a Mac.
+
+**Fixed: smaller**
+- Escape closes the report dialog wherever the focus is.
+- A clipboard that cannot be read says so.
+- Forget on a pinned certificate's or an IPv6 host's key removes that row.
+- The saved-login list reads the vault again when it changes, and a
+  keychain that cannot keep the vault's key no longer stops a login from
+  being saved.
+
+## 2.22.10 — 2026-11-28
+
+Found by reading four more areas of the app for faults (backups, device
+sessions, the readers of device output, and what the window lets the page
+do), each reproduced by a test before it was fixed.
+
+**Fixed: safety**
+- **The enable secret is no longer typed at a device's command prompt.**
+  After a refusal that mentions a password (`% No password set`, `Invalid
+  password`) the secret was sent to the prompt as a command, where the
+  device echoes it and keeps it in its history. It now goes only to a line
+  that asks for a password, once.
+- **A refused password is not given again.** One stale login was offered
+  up to eight times in a single connection, enough to lock an account.
+- **"SSH through a neighbour" types only a user name and an address on
+  the device it passes through.** An address in a project that went on
+  after the address (`192.0.2.9; reboot`) ran there as a command, under
+  your login. The crawl's hop used the same line.
+- **Stop no longer cuts an approved change in half.** Stop in the chat, or
+  closing the project, ended a change in the middle of its push: some of
+  its lines stayed on the device with nothing verified and nothing rolled
+  back. The change now finishes first, and the chat says it is waiting.
+- **The read-only check on show commands looks at the whole line.** A
+  second command after `;` or `&&`, a backtick, `$(`, `sh -c …`, and a
+  writer after a pipe in a shortened form (`| redir`, `| sav`, `| file`)
+  all passed. They are refused now.
+- **Over telnet, a banner that mentions a password no longer has the
+  password sent before the device asks for one.**
+
+**Changed: what you will notice**
+- **A list of show commands with `| s`, `| f`, `| r`, `| t`, `| a` or
+  `| w` is refused**, with the line and the reason. Each is short for a
+  command that writes a file on some device (`| s` is `save` on Junos).
+  Write the filter out: `| sec` or `| section`.
+- **A device can be listed as both saved and failed.** One whose
+  configuration could not be read used to be reported *Saved* whenever its
+  tables or show output had been filed. It is now a failure as well, and a
+  collection set to stop on a failure pauses on it.
+- **After a command times out, the next ones wait for the old answer to
+  end** (up to 20 seconds each) and are refused if it has not. They used
+  to be given the late answer of the command before, so output was filed
+  under the wrong command.
+- **Two devices with the same hostname** are listed apart in the run list,
+  *Before and after* and the checks, as `Switch (192.0.2.1)`. Their backups
+  stay in one folder, and the second no longer writes over the first.
+- **Only one diagnosis runs at a time.**
+
+**Fixed: backups**
+- **Leaving the Backups tab no longer loses a run.** Stop, the results and
+  the progress are there when you come back, and the next group of a
+  collection is started even with the tab closed.
+- **Stop pressed during a group's last device stops the collection.**
+- ***Before and after* sees lines that moved.** A configuration of more
+  than about 2,000 lines with two rules swapped read "no change".
+- ***Diff to previous* on two large captures no longer takes the
+  application down.**
+- **"Changed at last backup" is about the configuration.** With the tables
+  on it showed on every device after every run.
+- **A check limited to roles works for a device drawn under another name**
+  than the one it calls itself.
+- **A letter outside ASCII in a configuration is read whole.** It could be
+  filed as two broken characters, so two backups of an unchanged device
+  did not match.
+
+**Fixed: reaching devices**
+- **More prompts are recognised.** An ASA that shows its context or
+  failover state (`FW/pri/act#`), Comware and Huawei (`<name>`) and
+  wireless controllers (`(name) #`) could not be logged in to at all.
+- **`enable` works over telnet.**
+- **A hop lands only on the far device's prompt.** A banner line ending in
+  `#` or `>` could be taken for it, and the far device was then recorded
+  under the name of the one before it.
+- **With hopping on, a saved-login rule's login is offered to the device
+  the rule names**, not to the seed and every device on the way.
+- **A FortiGate's notice to accept is accepted once.** A second `a` was
+  sent as a command, which left later answers one command behind.
+- **An SSH login still under way when you close the project is closed.**
+  It used to finish afterwards and appear as a tab in the next project.
+- **"SSH in an external terminal" works for a device that uses the
+  project's login.** It was started as `ssh @host`.
+
+**Fixed: what is read from devices**
+- **A Cisco stack is read as a stack.** A stack of two was drawn as a
+  single switch; a Dell stack was read as an Aruba one.
+- **An Arista switch's MAC table and port channels are read.** Every
+  address was on a port called "ago", and no port channel was found.
+- **A switch's name does not decide what it is.** A Cisco switch named
+  like `SOUTH3C-SW1` was taken for H3C, and the crawl stopped at it.
+- **A device with no default route is no longer given one.**
+- A malformed spanning-tree line no longer makes a device vanish from a
+  crawl; a very long VLAN list no longer asks for gigabytes of memory; an
+  LLDP neighbour read over SNMP keeps its description; a Junos EVPN host
+  route has the host's address, not its router's.
+
+**Fixed: smaller**
+- A saved login's use is written in the log of the project that holds the
+  login.
+- On a Mac, *Show in folder* no longer opens an application bundle named
+  in a project file.
+- Reading a gateway's ARP table and starting a diagnosis are counted by
+  the rate limiter.
+
+## 2.22.9 — 2026-11-28
+
+The rest of what the read of the diagram, saving and discovery found, each
+reproduced by a test before it was fixed.
+
+**Changed: what Ctrl+Z takes back**
+- **Undo takes back one edit.** A field typed in the inspector, a name
+  changed on the canvas, a check added or removed, and the menus' *Lock*,
+  maintenance, flow direction, path type and *Reset routing* are each a
+  step. They used to take none, so one Undo took back every such edit
+  together with the action before them. Typing in one field is one step; a
+  pause of two seconds, another field or anything done in between starts
+  the next.
+- **Resizing a section is a step**, and a section pulled by its top or left
+  edge no longer drags everything in it along.
+
+**Changed: two copies of one project**
+- **Starting the application a second time brings the open window
+  forward.** Two copies used to run on the same data, each autosaving the
+  whole project over the other's work.
+- **A save is refused when the project was saved from somewhere else
+  since this window read it.** A banner says so and offers the two ways
+  on: *Save this window's over it*, or *Open the other, keep this as a
+  copy*. Nothing is written until you choose.
+- **A project kept in a company folder asks when both copies have
+  changed.** Which copy opens is decided by what this computer last read
+  from or wrote to the folder, not by the later clock. When only one side
+  changed, that one opens as before. When both did, you are asked which to
+  use, and the other is kept as a separate project, so nothing is lost
+  either way.
+- **Archive and Restore no longer make the local copy look newer.** It
+  then opened stale and replaced a colleague's work on the next save.
+- **Keeping a project in the folder never writes over a different
+  project** that already has that folder name: it takes the next free name
+  (`name-2`).
+- **Settings no longer removes the saved logins from a shared project.**
+  A login that is not on this computer is another engineer's. It is left
+  in place, and Settings says how many there are.
+
+**Fixed: discovery**
+- **A run that stops at the device limit says so**, with how many
+  addresses were still waiting, and lists what was not visited by reason.
+  With the default engine it used to read as an ordinary "Collected N
+  devices".
+- **A ticked subnet's scan no longer skips addresses the hop limit had set
+  aside.**
+- **The saved-login rules by device, subnet and vendor are used by the
+  default engine.** Each device is offered its rule's login first. They
+  were never used there, so a rule written to keep a login off devices
+  that lock an account did nothing.
+- **Two devices that share a hostname are drawn as two devices** when both
+  were logged in to at different addresses and their serial numbers
+  differ. They used to be folded into one device with both serials, and
+  the classic crawler followed nothing behind the second. The same serial
+  seen at two addresses is still one device.
+- **The second chassis of a StackWise Virtual or VSS pair reaches the
+  review**, with the link between the two and the links on its ports, and
+  a later crawl draws those links on it and not on the first.
+- **Leaving the Discover tab no longer loses a run.** Stop, progress, the
+  live table, the result and the review with its ticks are there when you
+  come back, for both engines and the ping sweep, until applied, dismissed
+  or the project is closed. A typed password is not kept.
+- **Building a collection's topology again no longer stores another
+  crawl run.** The change report compared a run with its own copy and
+  said nothing had changed; a stopped run is stored as cancelled.
+
+**Fixed: the diagram**
+- **The layouts leave sections, text, callouts and notes where they are**
+  and put a section back round its devices. They used to file each one as
+  an unlinked device in a row under the diagram.
+- **What is no longer drawn is no longer selected.** A filter, a hidden
+  view or a folded group took devices off the page still selected, and the
+  next Delete removed them unseen. *Select all* and the lasso select what
+  is drawn.
+- **A link end let go on a device that stands in a section goes to the
+  device**, not to the section.
+- **A link cannot be drawn to a folded group's box.** It was stored with
+  one end nowhere. A project that holds such a link has it removed when it
+  is opened.
+
+## 2.22.8 — 2026-11-28
+
+Found by reading the whole of four areas of the app (the diagram, saving,
+checks and discovery) for faults, each reproduced by a test before it was
+fixed.
+
+**Fixed: work that could be lost or removed unasked**
+- **An edit made while a save was being written is no longer marked
+  saved.** The top bar read *Saved* over a change that was not on disk,
+  and closing lost it. A save that came back after its project was closed,
+  or another opened, could also put the old project's details over the
+  open one.
+- **Delete on another screen no longer removes what is selected on the
+  diagram behind it.** With Addresses, Racks, Inventory or the guide open,
+  Delete and Backspace removed the diagram's selection unseen, and the
+  arrows moved it. The diagram's keys now act only while the diagram is in
+  use: not from another screen, and not under an open menu or dialog.
+  Ctrl+S and undo still work everywhere. Ctrl+C on text you have selected
+  copies the text.
+- **Delete removes what is selected, and only that.** A device clicked and
+  then left out of a box drawn round others went with them; the inspector
+  could show, and edit, a device other than the one highlighted. A
+  right-click on an object that is not selected now selects it alone, so
+  its **Delete** takes that object and not everything else selected.
+- **Deleting a selection no longer strips the checks from a locked device
+  it leaves in place**, and no longer leaves the checks of links that went
+  with their device running unseen.
+- **Throwing a paste away no longer deletes the original links.**
+- **Unsaved work offered back after a crash stays on offer until you
+  answer.** The next autosave used to discard it, and *Restore* then did
+  nothing.
+- **A Diagnose run started from a device no longer starts again by itself**
+  the next time a project is opened in the same window.
+- **The diagram stops when the window loses focus in the middle of a
+  drag.** Held at the edge, it used to go on scrolling by itself, carrying
+  the device with it, until the button came up.
+- **The Discover form remembers what a run may log in to.** Kinds of device
+  unticked under *Log in to*, the engine, the transport, *hop through* and
+  the second-factor tick came back as their defaults after a look at
+  another tab, so a run could try logins on routers and firewalls that had
+  been taken out. They are now kept with the project like the rest of the
+  scan.
+
+**Fixed: checks that said the wrong thing**
+- **A TCP or UDP check left on the port its form shows now works.** It was
+  run with no port and failed for ever until the same number was typed in.
+- **On Windows, a target that is down no longer shows Up when a router
+  answers the ping** with an error ("TTL expired in transit", or any
+  unreachable reply on a Windows that is not in English).
+- **A check that could not be made is "Not checked", not Down.** A locked
+  vault, or a check with nothing to send to, used to turn the device red
+  and log an outage.
+- **A device or link in maintenance no longer has outages logged** for a
+  planned reload.
+- **ICMP checks of an IPv6 address on macOS** go to the program that speaks
+  IPv6.
+- **The availability report** no longer counts the time between two
+  monitoring sessions as whatever each check was last seen as, ends its
+  period when checks last ran, and gives a device with several checks a
+  history for each.
+- **A rack's status lights follow the checks as they run.**
+- **A check's 24-hour history** asks for as much as is kept and says from
+  when the results shown begin, where it used to show the last three hours
+  under that name.
+
+**Fixed: smaller**
+- Choosing a link no longer marks the project unsaved.
+- A right-click on the frame a selection box leaves opens the selection's
+  own menu.
+
+## 2.22.7 — 2026-11-28
+
+**Fixed**
+- **A page's name can be typed with spaces.** The name was saved on every
+  key with the spaces at its ends removed, so a space was gone the moment it
+  was typed and "Core network east" came out as one word. A tab's name is
+  now a field only while it is being renamed — double-click the tab, press
+  `F2` on it, or choose **Rename** in its menu — and is kept as typed on
+  `Enter` or a click elsewhere; `Esc` leaves it as it was.
+- **A tab's menu is on top, and it has more in it.** The menu was drawn
+  inside the strip of tabs, and on macOS it was cut off at the strip's edge
+  with **Delete** out of reach. Every right-click menu in the app is now
+  drawn above everything else in the window. A tab's menu has **Rename**,
+  **Duplicate**, **Move left**, **Move right** and **Delete**.
+- **Tabs can be dragged into another order.** A tab was a text field from
+  edge to edge, and on macOS a drag on it selected text. A tab is now moved
+  with the pointer, with a mark where it will go; from the keyboard, `Alt`
+  with an arrow moves the page.
+- **All pages and Add a page stay at the ends of the strip** while the tabs
+  between them scroll.
+- Renaming, moving and deleting a page are each one undo.
+
+## 2.22.6 — 2026-11-28
+
+**Fixed**
+- **A Nexus backup's tables cover every VRF.** NX-OS answers
+  `show ip interface brief` and `show ip route` for the default VRF alone,
+  so a leaf's SVIs, its management port and every tenant's routes were
+  missing from the tables filed with a backup. Interfaces, IPv4 routes and
+  IPv6 routes are now asked for with `vrf all`, as ARP already was, with the
+  plain command where a release refuses that. Cisco IOS is also asked for
+  its VRF routes (`show ip route vrf *`).
+- **A backup is the whole answer, or it is a failure.** A line of a
+  configuration that only looks like a prompt no longer ends the read: the
+  device's own prompt is believed at once, any other line of that shape
+  only after a second of silence. A session the device closes part-way
+  through its answer is a failed backup that says so, where it used to be
+  filed as if whole. Over telnet too.
+- **A configuration without its closing line is marked.** Cisco IOS and
+  IOS-XE close a configuration with `end`, an ASA or an FTD with `: end`;
+  one filed without it reads **may be incomplete** in the results.
+- **Page tabs can be read in a project with many pages.** The open page's
+  tab shows its whole name, the others keep the start of theirs and say the
+  whole name when pointed at, and the strip scrolls under the mouse wheel
+  where it used to cut every tab to a few letters.
+- **The inspector's address and check-name fields show what is in them.**
+  Their buttons wrap under them in a narrow panel where they used to
+  squeeze the field to a few characters. Any text field too short for its
+  value says the whole value when pointed at.
+- **The rail's labels are whole.** "Addresses" and "Inventory" were cut.
+- **A neighbour's odd model name can no longer stop a crawl.** A platform
+  string starting with `N` and holding a letter wider than a byte crashed
+  the device classifier.
+- **Setting up GitHub Copilot in VS Code.** Its chat runs on one of two
+  agents, which read different files. **Your assistant** now has an entry
+  for each, and each says which chat reads it.
+
+**Maintenance**
+- `wnaf` 0.14.0, withdrawn by its publisher, is replaced by 0.14.1.
+
+## 2.22.5 — 2026-11-27
+
+**New**
+- **Several links selected at once.** A selection box or an `Alt` lasso
+  now catches every link it is drawn across, with or without a device in
+  it — before, a box drawn over a bundle of links selected nothing. The
+  links light up while you draw. `Delete` removes them together, a
+  right-click on one of them offers **Delete N selected links**, and the
+  details panel edits them all.
+
+**Fixed**
+- `Ctrl`-click on a selected link takes it out of the selection; its
+  handles used to be in the way of the click. A link shows its handles
+  only when it is selected alone.
+- A right-click on one of several selected links no longer drops the rest
+  of the selection.
+
+## 2.22.4 — 2026-11-27
+
+**Fixed**
+- **Fill in drawn links cabled the wrong devices together.** On a VXLAN
+  page one leaf was joined to both border gateways and the DCI switch,
+  while their links to the spines were marked "no cable found". The
+  cables were real; what was wrong was *whose* they were. A neighbour is
+  matched to a drawn device by serial number, then name, then address,
+  and whatever came first was believed even where it could not tell two
+  devices apart. Now:
+  - A serial, a name or an address that two devices share identifies
+    neither. Cloned virtual switches report one serial; an anycast address
+    belongs to every leaf.
+  - Where the serial names one drawn device and the name another, nothing
+    is guessed.
+  - The device that answers at an address is checked against the device
+    drawn there. One that says it is another device on the page has its
+    answer counted as that device's, and the status line names the address
+    to correct. Two differently named devices drawn with one address are
+    no longer treated as one (2.22.3 did, by the address alone).
+  - One port, one cable: two reports that put two cables on one port are
+    neither believed, unless both ends report one of them.
+  - A cable is drawn only where the far device was named or its serial
+    given. A match by address alone can confirm a link you drew, and never
+    draws one.
+- **Fill in no longer reads ARP tables**, and matches by MAC address only
+  for a firewall or a router, from that device's own interfaces, and only
+  to fill in a link you drew. Behind an anycast gateway any switch may
+  answer for an address, so neither is evidence about a switch. Addresses
+  learned over the overlay (`nve`), on a VLAN interface or across the peer
+  link are ignored.
+- **Tunnels and shared segments are not cables.** A neighbour seen over a
+  tunnel, a VLAN interface or a loopback is left out. Several neighbours on
+  one port — a provider's layer-2 service between routers — can confirm a
+  link you drew and draw none. A link drawn between two BGP peers with no
+  cable between them is kept as a logical link, as before.
+
+**New**
+- **Every link Fill in touched says what it rests on**, when you point at
+  it and in its details: "Reported by BGW-01 Eth1/1: it sees SPINE-01
+  Eth1/49. Matched to the device drawn here by name. Both ends report it."
+- **The status line says what was left out and why**: cables reported and
+  not drawn, and devices whose address answered as another device.
+
+Discover, Collect and Path-Trace are unchanged. The ARP reader they use is
+back exactly as it was in 2.22.2.
+
+## 2.22.3 — 2026-11-27
+
+A pass over the whole application: every screen looked at in a small and a
+large window, and the 2.22 changes read again.
+
+**Fixed**
+- **Escape closes a right-click menu.** It did nothing; only clicking away
+  closed one. The device or link the menu was opened on stays selected.
+- **Diagnose network** opened with **Run diagnosis** below the bottom of
+  the window: each field of its form was drawn 300 px tall.
+- **The guided tour's title** could not be read on the light canvas (dark
+  on dark), nor the **Not checked** chip at the top of a link's or a
+  check's details.
+- **Dropdowns narrower than what they say**: "Mouse wheel on the diagram"
+  in Settings, and the source, engine and profile lists in Discover,
+  Path-Trace, Path check, Tracert and Where is, which cut a device's name
+  short. A dropdown is now as wide as its longest entry.
+- **Discover docked on the right** cut its Duo tick off at the panel's
+  edge. It wraps.
+- **In a window under 1080 px wide** the two handles that fold the side
+  panels sat in the wrong place, one over the diagram and one on top of
+  the details panel's text. The save state in the top bar was cut through
+  the middle of the time; it ends in an ellipsis.
+- **One dock tab that fails no longer takes the dock with it.** The tabs
+  stay, and choosing another one works.
+- **Fill in drawn links** drew one cable twice where LLDP sends a port's
+  description instead of its name, and where a device is drawn twice on
+  the page.
+- **Fill in, by MAC address**, gave a firewall a second cable to a switch
+  that had only learned its address on the uplink; it could name a VLAN
+  interface as the cable's port; and it replaced a port you had typed
+  with its own guess. One address is now one cable (the port that learned
+  fewest addresses; a bundle to a pair of switches still gets a cable to
+  each), a VLAN interface or loopback never names a port, and a typed
+  port is kept.
+- **Fill in found no firewall** drawn with an address that was not the
+  first one its MAC answers for in the switch's ARP table.
+- **A link you set to Logical** after it was marked "no cable found" kept
+  the mark.
+- **Imported logins**: a check over SNMP and a saved discovery profile
+  kept the id the login had on the machine it was exported from. They
+  follow the import now, and are exported with the project.
+- **An import that failed after its passphrase was accepted** said
+  nothing. The reason is shown on the start screen.
+- **An FTD backup could be cut short** by a long line of output ending in
+  `>` that wrapped onto a row of its own, which read as its prompt.
+- Three hints still pointed at Settings ▸ Display inside a project; it is
+  on the start screen.
+
+## 2.22.2 — 2026-11-26
+
+**Fixed**
+- **Diagram on the rail goes back to the diagram.** With Discover, the
+  terminal or another dock tab open, pressing **Diagram** (or Ctrl+1) did
+  nothing. It now puts the dock away; open sessions keep running, and a
+  dock in a window of its own stays open.
+- **Present (F5) fills the screen** again. With a dock open down the right,
+  the diagram was drawn in a narrow strip.
+- **Importing a project with its saved logins** on the start screen said
+  "Open a project first". The passphrase is now tried first (a wrong one
+  is said in the box), then the project is made and the logins go into it.
+- **Imported logins stay attached.** They were re-sealed under new ids, but
+  the project's own logins, its devices' and its rules still named the old
+  ones, so they were "forgotten" the next time Settings was opened.
+- **Types and Filter** on the canvas strip no longer look pressed while
+  they are off.
+- **An FTD can be backed up.** Its command line greets a login with a bare
+  `>` and no hostname, which was never recognised as a prompt, so the login
+  waited until it gave up; and a backup insisted on `enable`, which an FTD
+  does not have. It is now backed up with `show running-config`, as you
+  would by hand.
+
+**New**
+- **Settings ▸ AI ▸ Use with an AI assistant (MCP)** sets up any assistant
+  that runs local MCP servers, one at a time from **Your assistant**:
+  Claude Code, Claude Desktop, GitHub Copilot (VS Code, the CLI, Visual
+  Studio and JetBrains), the ChatGPT desktop app and Codex, Cursor,
+  Windsurf, Gemini CLI, or any other. Each shows the one command or
+  configuration entry it needs, with **Copy**.
+- **AI providers** are shown one at a time under **Provider**, each name
+  saying whether its key is kept.
+- **Import… ▸ From a project ▸ Add pages** can bring the file's saved
+  logins: type the passphrase they were exported with, and the pages'
+  devices use them here. Left empty, the pages come without them.
+- **Fill in drawn links from the devices** now draws the cables it finds
+  between devices on the page that nobody drew, with their ports. A link
+  you drew that no device reports is never removed: it is kept as a
+  logical link, purple and dotted.
+- **Fill in finds what speaks no CDP or LLDP** — an FTD, most firewalls — by
+  MAC address: the switch port that learned one of its interfaces'
+  addresses is its cable. Such a link says it came from the MAC table.
+
+## 2.22.0 — 2026-11-26
+
+**Fixed**
+- **The diagram keeps its room beside the terminal.** In a laptop-sized
+  window, the shape list, the inspector and the terminal down the right
+  left the diagram a sliver. Now the diagram has a floor of its own:
+  - The terminal narrows first, to its minimum.
+  - Then the shape list folds to its handle, then the inspector while
+    nothing is selected.
+  - If there is still no room, the terminal sits below until the window
+    is wide enough again.
+  - An empty terminal tab opens narrow, and widens when a session starts.
+  - A panel you fold by hand stays folded, and one you bring back with its
+    handle stays.
+
+**New**
+- **The interface scales.** **Settings ▸ Display ▸ Interface size** has
+  **Auto**, the default: a little smaller in a laptop-sized window, a little
+  larger on a big monitor. **Ctrl+Shift+=** and **Ctrl+Shift+−** (⌘⇧ on a
+  Mac) size the whole interface from 50 % to 200 %, and **Ctrl+Shift+0**
+  goes back to Auto. **Ctrl+=** and **Ctrl+−** still zoom only the diagram.
+
+**Faster**
+- One element fewer for each link on the diagram.
+
+**Security**
+- **The Windows installer is signed**, with the sidecar's programs inside
+  it, by a certificate from the product's own certificate authority. Its
+  public root is published beside the installer; a machine that trusts it
+  names the publisher. How to trust it is in `docs/INSTALL-WINDOWS.md`.
+- Two libraries the app uses indirectly are updated for newly published
+  advisories: `cookie` 0.18.3 and `url` 2.5.9.
+
+## 2.21.0 — 2026-11-26
+
+**Fixed**
+- **The terminal is no longer logged out by the device's idle timeout.**
+  The keepalive kept the connection up, but a switch's `exec-timeout`
+  counts only what is typed, and logged the session out anyway. A new
+  **Keep the command line awake** tick, on by default, makes each
+  keepalive also send a space and a backspace. They cancel out, and they go
+  only at a bare prompt with nothing typed since the last one: never into
+  a half-typed command, a `--More--` or a question, and never a newline.
+
+**New**
+- **Availability report.** **Export ▸ Availability report (HTML)**
+  turns every check's recorded history into a report for a customer.
+  - Summary tiles, then **wide events**: many checks down at the same
+    moment, which usually points at a shared network path.
+  - The checks that were down throughout.
+  - Availability by group.
+  - Each check's timeline with how long each state lasted, in your time
+    zone.
+  - It prints to PDF from the browser.
+- **Import a project into another one.** **Import… ▸ From a project**
+  reads a `.corelens` file and lists its pages.
+  - **Add to this project** brings the ticked pages in beside this
+    project's own. Every device, link and check gets a new ID, so nothing
+    already here changes, and one Undo takes the import back.
+  - **Open as a separate project** saves and closes this project and
+    imports the file as its own project, credentials question included.
+
+## 2.20.0 — 2026-11-22
+
+**Changed**
+- **Settings in two places, by whose they are.** The application's
+  settings are on the start screen, behind a new **Settings** button:
+  Display, Terminal, Updates, Shared projects, Saved credentials (the
+  vault's lock) and AI (the chat, providers and models, the library
+  folder, MCP, retention and the log).
+  - A project's **Settings** now holds only that project's: logins,
+    folders, SFTP server, Meraki, saved logins, host keys, and **AI in
+    this project** (its documents folder, what Claude asked, its
+    configuration changes and clearing its chat).
+  - Each page says where the other one is.
+  - **Update to …** in the top bar saves and closes the project, then
+    opens the start screen's Settings at Updates.
+  - The start screen no longer has the Folders note and the vault's lock
+    at the bottom: the lock is under Settings → Saved credentials.
+
+## 2.19.0 — 2026-11-22
+
+**New**
+- **Your own documents, searched first, on any provider.** Under
+  *Settings → AI → Documents*, choose this project's documents folder and
+  a library folder for every project. Designs, IP plans, MOPs, runbooks
+  and vendor guides in Word, Excel, PowerPoint, PDF, Markdown or text are
+  read on this computer.
+  - The chat searches them before it plans or reviews a change, runs a
+    runbook, or troubleshoots. When troubleshooting it compares what the
+    design says with what the devices say.
+  - Only the sections a search returns are sent, cleaned of passwords and
+    keys. With Ollama nothing leaves the computer.
+  - Claude Code and Claude Desktop get the same tools through MCP.
+- **Runbooks, one step at a time.** A document with Parts and steps is a
+  runbook. The chat's new **Runbooks** button lists each Part and how far
+  it has got. **Start** or *start Window 1 Part A* runs it in order:
+  - Checks run read-only and are compared with what the step expects.
+  - Each change is proposed exactly as written, for you to approve.
+  - Steps done by hand (a controller, cabling) wait for you to say
+    they're done.
+  - A failure stops the Part and shows its rollback.
+  - Each step's outcome is kept with the project, and **Continue**
+    carries on from the next step not done.
+
+## 2.18.0 — 2026-11-21
+
+Everything Corelens Desktop added up to its 2.18.2 is here too. Apart from
+the AI features, the two apps now work the same.
+
+**New**
+- **Fill in drawn links from the devices.** It's on the canvas's
+  right-click menu:
+  - Every device drawn on the page with an address and a login is asked
+    who is on its ports. Nothing else is contacted, no neighbour is
+    followed and no device is added.
+  - A link the devices confirm takes its port at each end, and the colour
+    of what the port is made of: Ethernet, SFP or QSFP.
+  - A drawn link no device reports turns purple.
+  - Management links are drawn sky blue and thinner. **Hide management
+    links** takes them off the page and out of exports.
+  - A legend says what the colours mean.
+  - A new link kind, **Management**, can also be chosen by hand.
+- **The console has a tab of its own.** Serial console sessions moved out
+  of the SSH tab into a **Console** tab beside it in the dock, with
+  **Port** and **Speed**. The port is found for you when exactly one USB
+  serial adapter is plugged in. With two, or none, it asks rather than
+  guesses. Nothing is sent by opening it.
+- **SSH tabs in your order.** Drag a tab onto another, or use
+  Ctrl+Shift+Left and Right.
+
+**Changed**
+- The console is Corelens Desktop's: 9600 8N1 with no flow control, and
+  the speed can be changed. The framing and flow-control choices of 2.17.5
+  are gone, and a speed chosen in 2.17.5 is not carried over.
+
+**Fixed**
+- Several devices could be drawn as one, with every one's links on it,
+  because they shared an address: an anycast gateway, or the address a
+  pair answers on. Devices whose serial numbers differ are never taken for
+  one device now. Links already drawn wrongly are not removed: delete them,
+  or the page, and discover again.
+- A right-click menu longer than the window ran off the bottom. Every
+  menu, dropdown and dialog now stays inside the window and scrolls.
+- In a window narrower than about 1000 px, the top bar's buttons wrapped
+  under the canvas toolbar, and **More** could not be clicked. The bar now
+  stays one row: the project name and the save state shorten first, the
+  clock steps aside below 1100 px, and **Diagnose** shows only its icon
+  below 1000 px.
+
+**Under the surface**
+- Each device on the canvas is drawn with two fewer page elements.
+
+## 2.17.5 — 2026-11-20
+
+**New**
+- **Serial console, with the port found for you.** Right-click a device
+  and choose **Console to this device…**, or press **Console…** in the
+  terminal panel. Corelens lists the machine's serial ports and picks the
+  console cable:
+  - Known console adapters come first: Cisco's USB console, FTDI,
+    Prolific, Silicon Labs, WCH and ATEN. Then any other USB port.
+  - Plug the cable in while the form is open, and the port that just
+    appeared is chosen.
+  - Bluetooth serial links are marked, because opening one with nothing
+    paired can hang.
+
+  The line starts at 9600 8N1 with no flow control. You can change the
+  speed, the framing and the flow control, and the next console opens the
+  same way. A console opens as a terminal tab like an SSH one, with the
+  same log, Find and Send to several. **Send break** is there for ROMMON
+  and password recovery. If the cable is pulled, the tab stays and says
+  why; press Enter to open the same port again.
+- **Drag terminal tabs to reorder them.** Drop a tab on another tab's
+  near half to put it there. Ctrl+Shift+Left and Right move the focused
+  tab. Each session's screen and scrollback stay as they were.
+- **Your own cutover plans on Snowflake.** Settings → AI → Snowflake
+  Cortex has a new **Plan library** field. Enter a Cortex Search service
+  over your plan documents, as `DATABASE.SCHEMA.SERVICE`.
+  - When you ask for a plan, MOP or runbook, the chat searches your
+    library first. It writes the new plan in the same sections and step
+    numbering as yours, uses this project's devices, and says which of
+    your plans each part follows.
+  - The search is offered only when Snowflake is the provider, so your
+    plans stay in your Snowflake account. Corelens only reads from it.
+  - Sections go through the same password removal as any other tool
+    result.
+  - Test connection also checks the library.
+  - `docs/AI-CHAT.md` shows how to set up the search service.
+
+## 2.17.4 — 2026-11-17
+
+**Fill in drawn links from the devices**
+- On the canvas's right-click menu. Every device drawn on the page with an
+  address and a login is asked who is on its ports, and nothing else is
+  contacted: no neighbour is followed and no device is added.
+- A drawn link the devices confirm takes its port at each end and the
+  colour of what the port is made of — Ethernet, SFP or QSFP.
+- A drawn link no device reports turns purple.
+- Management links (`mgmt0` and the like) are drawn sky blue and thinner,
+  including ones not drawn before; **Hide management links** takes them off
+  the page and out of exports.
+- A legend says what the colours mean, on screen and in exported drawings.
+- A new link kind, **Management**, can also be chosen by hand.
+
+**Fixed**
+- **Snowflake Cortex refused every call with 415 "Invalid input value.
+  null".** No Snowflake request said what it accepts, so the generic
+  `*/*` went out, and Snowflake's `/api/v2` rejects that. The model list
+  now asks for `application/json`, and a question asks for
+  `application/json, text/event-stream`, as Snowflake documents.
+- **Tool calls on Cortex broke after the first one.** Tool names came out
+  doubled (`run_show_commandrun_show_command`), and the model kept retrying
+  a tool that didn't exist. Each streamed tool call is now kept apart by
+  its id: the name is taken once, and only the arguments are joined. Two
+  calls in one answer, or the same tool twice, no longer run together.
+  Streams from Claude and OpenAI models are both read.
+- **The chat stops a model that keeps asking for something it can't use.**
+  "There is no tool called …" now lists the tools there are. After three
+  rounds in a row of calls to a tool that doesn't exist, or of unreadable
+  arguments, the chat stops and says why.
+- **The AI couldn't find a device by its discovered hostname.**
+  `get_device`, `run_show_command` and the other tools now find a device
+  by any of:
+  - the hostname a crawl or a collection run found at its address
+    (`access-switch`, not only the label `access`);
+  - the hostname its prompt showed;
+  - its hostname with or without the domain.
+- **Lines and bright dots stuck on the canvas after moving devices.** Two
+  causes:
+  - An alignment guide could be drawn again after a drag ended, and then
+    nothing cleared it. Guides now show only while a device is held, and go
+    when it is let go, when the gesture is cancelled, or when the window
+    loses focus. A guide too short to align to is no longer drawn as a dot.
+  - Dragging a link's end, a bend, a label or the lasso ended only on a
+    button release. When Windows, a touchpad, a pen or a touch screen
+    cancelled the gesture instead, the end, its port dots and its snap ring
+    kept following the pointer until restart. These drags now end on a
+    cancel as well, and put back what they showed.
+
+**Settings → AI → Show last request** now shows the last call of any kind,
+including **Refresh models** and **Test connection**. It lists the address,
+the headers with the key as `<redacted>`, the body, the status and what came
+back.
+
+## 2.17.3 — 2026-11-17
+
+**OpenWrt for the AI's read-only commands**
+- `run_show_command` reads OpenWrt routers, GL.iNet's among them. Before,
+  they were refused as an unsupported platform. A router is recognised after
+  login because its BusyBox shell refuses `show version` and
+  `/etc/openwrt_release` names OpenWrt. Nothing else is typed into its shell
+  to find out.
+- Only a fixed list of reads is allowed: `uci show`, `uci get`,
+  `ubus call system board`, `ip -4 addr`, `ip -4 route`, `wg show`,
+  `iptables -S`, `iptables -t nat -S`, `nft list ruleset`, `netstat -lntup`,
+  `opkg list-installed`, `logread`, `cat /etc/config/<name>`, `df -h`, `free`
+  and `ps`. They can be piped only into `grep`, `head` or `tail`. Anything
+  that would change the router, such as `uci set`, `uci commit`,
+  `opkg install`, `reboot` or `sysupgrade`, is refused before it is sent.
+  So is any `;`, `&&`, redirect or substitution.
+- WireGuard private and preshared keys, Wi-Fi keys, PSKs, passwords and
+  secrets are removed from uci and `/etc/config` output, as they are for the
+  other platforms.
+- Configuration changes are not offered for OpenWrt.
+- The commands and the redaction are built from OpenWrt 21.02's
+  documentation and haven't yet been run against a real router.
+
+## 2.17.2 — 2026-11-16
+
+**Snowflake Cortex for the AI chat**
+- **Settings → AI → AI providers** has **Snowflake Cortex**: type the
+  account identifier (orgname-accountname), copy a programmatic access
+  token and press **Paste key from the clipboard**. The token is kept in the
+  system keychain like any other key. The chat then runs on Cortex's Claude
+  and OpenAI models, which are the ones that call tools there; the token's
+  user needs a default role granted `SNOWFLAKE.CORTEX_USER`. The same
+  redaction applies before anything is sent.
+
+**Fixed**
+- The model in **Settings → AI** offered no list while a model was set: the
+  others appeared only after the field was cleared. It is a list now, of the
+  models the provider is known to offer and, after **Refresh models**, the
+  ones it lists, with **Another model ID…** for one typed by hand. The model
+  under the chat and under its provider are the same choice.
+- **Get device info** answered after a switch of page said the device was
+  no longer there and changed nothing. The answer now lands on the device on
+  every page it is drawn on, whichever page is in front.
+- A device's link-local addresses (`fe80::`, `169.254.`) were listed under
+  its checks. Nothing off that segment can reach them, so they are left out;
+  one typed by hand stays.
+- A proposed change's outcome per device is said in words to the AI
+  assistant and in the Markdown record ("rolled back", not `RolledBack`).
+
+**Faster**
+- Every link's click band now shares one drawing layer instead of one each:
+  about 200 fewer page elements on a diagram of 200 links, with no change to
+  where a link can be clicked.
+
+## 2.17.1 — 2026-11-15
+
+**Fixed**
+- A power supply's serial number was listed as a second chassis serial, so
+  a single switch read "2 chassis". Only the chassis serial is taken now;
+  the motherboard's, the power supply's and a fan tray's are not. Run **Get
+  device info** again on a device that shows the extra serial to correct it.
+- A device drawn on more than one page was listed, and backed up, once per
+  page. It is one device to a backup now.
+- Two links between the same two devices, both dropped on the same
+  connection points, were drawn exactly on top of each other. They are
+  drawn side by side.
+
+**A backup files the device's tables too**
+- Every backup also files each device's own interface, ARP, MAC address and
+  routing tables, asked the way its platform spells them and read-only.
+  Untick **Interface, ARP, MAC and routing tables** on the Backups tab to
+  leave them out; the choice is remembered.
+
+**A device's interface addresses, under Checks**
+- A discovery lists every address on a device's own interfaces in its
+  **Addresses**, named after the interface. The address it is managed on is
+  the primary. Addresses and labels typed by hand are kept — a re-discovery
+  used to replace the whole list with one address.
+- **Get device info** does the same, and so now also asks the device for its
+  own interface table. It still asks nothing about neighbours, ARP, MAC
+  tables or routes, and contacts no other address.
+
+## 2.17.0 — 2026-11-15
+
+**Get device info: one device asked what it is, with no crawl**
+- Right-click a device and choose **Get device info**. Its model, every
+  chassis serial, software, hostname, base MAC and stack members are read
+  from the device and written into its fields — what an as-built needs.
+- It is separate from discovery and nothing like a crawl: one login to that
+  device's own address, with its own login or the project's. It is asked its
+  version, what its platform needs to state a model and serial, and its
+  stack table. It is never asked about neighbours, ARP, MAC tables or
+  routes, no other address is contacted, and nothing is written to it.
+- The status line lists every command that was sent.
+- What the device does not answer keeps what was typed; the display name is
+  never changed. SSH only.
+
+## 2.16.0 — 2026-11-15
+
+Brings across everything Corelens Desktop 2.15.0 to 2.16.0 added outside AI,
+so the two products are the same program apart from the AI.
+
+**A saved password cannot be read back, anywhere**
+- The eye beside a saved login is gone, and so is the command behind it. A
+  password, community or key is visible while it is typed and at no other
+  time. To check one, replace it.
+- Saved secrets were already encrypted on disk and still are. What changes
+  is that nothing in the application can ask for one in the clear.
+- A firewall's API login could end up inside an error message when its
+  request failed — kept in the run's log and shown on the Collect tab. The
+  address is now taken off such an error and the log is redacted before it
+  is kept.
+
+**A project's logins and host keys are its own**
+- The start screen no longer lists saved logins or SSH host keys. With no
+  project open there is the vault's lock and passphrase, and nothing else.
+- Each project lists its own logins and its own host keys under Settings,
+  and can use no other project's. A login a project could use before the
+  update is still there after it: where two projects used one login, each
+  now has a copy of its own.
+- A host key remembered for an address belongs to the projects whose
+  diagram or crawl has that address. Two customers who both have a
+  10.1.1.1 no longer share one remembered key for it.
+- Logins that belong to no project — left by earlier versions, or by
+  projects since deleted — are counted on the start screen with one
+  button to delete them. They cannot be listed or used.
+- A duplicated project starts with no saved logins.
+
+**Nothing of one project reaches another**
+- Closing a project ends its crawl, collection, backup and sweep, and
+  clears what they found from the window. A run that finishes late reports
+  to nobody; it used to be handed to the next project opened.
+- What was copied from one project's diagram or racks is not pasteable into
+  another.
+- Deleting a project now deletes everything it had: its collection runs
+  with every table read from the devices, its settings, its saved logins,
+  its host keys, its login-use log, its crash-recovery copy, and the
+  diagnostics and logs its runs wrote. Those files are kept in a folder per
+  project from now on.
+- While a project is open, the backend refuses a request for another
+  project's events, runs, backups or settings.
+
+**Smaller**
+- Diagnostics, debug logs, login transcripts, terminal session logs and
+  Meraki backups are readable by their owner alone on Linux and macOS.
+- A support capture redacts saved SNMP logins and per-device logins as well
+  as the run's own.
+- Exporting a project's logins needs the vault unlocked.
+
+**Not changed, and worth knowing**
+- Diagnostics and logs written by earlier versions are in one folder for
+  the machine (`diagnostics`, `logs`, `logins` under the application's data
+  folder). They are not attributed to a project and are left where they
+  are; delete them by hand if they are no longer needed.
+
+**The AI follows the same rule**
+- The chat, Diagnose network and Claude through MCP log in only to the open
+  project's devices, with the open project's logins. A run or a check that
+  outlives its project — the read after a commit's confirm timer — is given
+  no login from the project open in its place.
+- Changing project ends a Diagnose run and a chat turn still going, as it
+  ends a crawl.
+- A proposed change is approved only from the project it was proposed in.
+- *Settings → AI* lists the open project's activity alone; clearing every
+  project's is still there.
+
+**The dock in a window of its own**
+- A new button on the dock, *Open in its own window*, moves the whole dock —
+  monitored objects, events, backups, the terminal with its open sessions,
+  and the rest — into a second window, so the diagram keeps the main one.
+  Put it on another screen. It is the same dock, drawn from the same
+  project in memory: nothing is copied and nothing can fall out of step.
+  The same button there, or closing that window, brings it back.
+
+**A Nexus is read in its own words**
+- A crawl asks a Nexus for its bundles with `show port-channel summary` and
+  reads NX-OS's table, wrapped member lists included. It used to ask
+  `show etherchannel summary`, which NX-OS rejects, so no bundle was drawn.
+- Trunks and port status are asked as `show interface trunk` and
+  `show interface status` — NX-OS rejects the plural — and the trunk table
+  is read in NX-OS's layout, with each trunk's native VLAN and the VLANs it
+  carries.
+- The ARP table is asked for every VRF. `show ip arp` alone is the default
+  VRF's, which on a switch managed through `mgmt0` is often empty.
+- A learned MAC entry keeps its VLAN: NX-OS puts a marker column in front
+  of it.
+- Read against real NX-OS output and against the sample output in Cisco's
+  Nexus 9000 (NX-OS 9.3) and Nexus 7000 references. Not yet checked against
+  a capture from a switch of yours.
+
+**The canvas is easier on the eye**
+- Both grounds are softer. The dark one is a slate page on a charcoal desk
+  instead of near-black; the light one is a warm off-white page with soft
+  black ink instead of pure white and pure black. High contrast and print
+  are as they were.
+- A device's name and address were haloed in the desk's colour while
+  standing on the page — a brown glow round every label on the light
+  ground. The halo is the page's colour now.
+
+**Boxes behind devices**
+- A filled box sent to the back is under the links as well as the devices,
+  on screen and in the SVG, PNG and PDF exports. It used to cover the links.
+- A name, an address, a port label or a link label on a filled box is
+  written in ink chosen for that fill, with a halo in the fill's colour, on
+  screen and in the exports. A box's own text does the same on its own fill.
+- *Box around the selection*, on the right-click menu, draws a box sized to
+  the selected devices and puts it behind everything, in one undo step.
+
+**As-built workbook**
+- *Export → As-built workbook (Excel)* writes one `.xlsx` with a tab each
+  for devices, links, ports, VLANs and addresses. The header row is bold and
+  stays in view; anything typed like a formula is kept as text.
+
+**Importing an inventory**
+- A heading row over each site's devices names their site, and each site
+  arrives in a titled frame of its own.
+- A column naming the device each row connects to becomes links.
+- Rack position can be given as the top rack unit and a height; the lowest
+  unit is worked out. `U12` and `12U` read as 12.
+
+**Terminal**
+- *Copy on select* and saving the session log are on to begin with. A
+  choice already made on this computer is kept. The log is written only
+  where a configuration folder has been chosen.
+
+**Fixed**
+- A project package in the older single-page shape opened to a broken
+  canvas.
+- A link's tooltip element is made when the link is pointed at, not kept
+  for every link on the page.
+
+**Device details for an as-built**
+- *Export → Device details for as-builts (CSV)* writes one row per device,
+  by site and then by name: name, hostname, type, role, vendor, model, serial
+  number, asset tag, software, management IP and every other address, MAC,
+  site, rack and rack unit, stack members, ports in use, VLANs, what it is
+  cabled to with both ports, when it was last read, and its notes. Boxes,
+  zones and text are left out. It follows the *Pages* choice at the top of
+  the menu, like the other tables.
+
+## 2.14.0 — 2026-11-15
+
+**Updates from inside the app**
+- *Settings → Check for updates* now finds and installs new releases: each
+  release publishes its Windows installer, its macOS bundle and the signed
+  `latest.json` the app reads. A download is installed only when its
+  signature matches the key built into the app.
+- Each release carries one `SHA256SUMS.txt` for everything it offers to
+  download — the Windows installer, the macOS disk image and the macOS
+  update archive.
+
+**Reaching devices you cannot route to**
+- **SSH through a neighbour.** Right-click a device and choose *SSH through
+  <neighbour>* — one entry for each device linked to it that has an
+  address. Corelens logs in to that neighbour, runs its own `ssh` to the
+  device with the same login and opens the device's shell in the panel.
+  Nothing is written to the neighbour, and the device's paging is left as
+  it is. Reopening an ended tab goes the same way.
+- **The collector hops too.** *Reach each device by hopping through the one
+  that found it* on the Discover form now works with the Corelens
+  collector as well as the classic crawler. A hop that cannot be made
+  reaches that device directly instead.
+- **Devices locked to `hmac-sha1-96`** — older switches that offer no other
+  SSH MAC — are reached. It is offered last, after every stronger one.
+
+
+**Links meet a device on its ring**
+- A link ends on the ring round a device, where the four connection dots
+  also sit, instead of inside it under the drawing. Several links on one
+  side of a device spread along it in the order of where they go.
+- Dragging a link's end slides it round the ring; dropped on another
+  device, it lands on that device's ring. A new link can be let go
+  anywhere on a device.
+- Step, smooth-step and auto links run in right angles only, each on a
+  track of its own between tiers. Devices on different tiers are joined
+  top to bottom. An auto link goes round a note or device close to its end.
+- The export draws links from the same layout as the canvas.
+
+**Faster, most of all while monitoring**
+- Probe results are applied in batches and a device or link listens only to
+  its own probe; panels read the results at a steady pace instead of on
+  every result. The dots travelling along live links are drawn on one
+  canvas.
+- Panning no longer redraws the overview map and the toolbar at every step,
+  and the drawing slides as one layer while it is dragged about.
+- On a 154-device, 210-link diagram, production build, CPU slowed four
+  times, 50 steps: dragging a device 19.7 s → 9.1 s, panning 3.9 s →
+  2.9 s, zooming 6.0 s → 4.5 s. With every probe answering: dragging
+  57.2 s → 15.7 s, panning 14.0 s → 5.2 s, an idle frame 196 ms → 41 ms.
+
+**Fixed**
+- *Send to back* and *Send backward* showed nothing until the object was
+  deselected. A selected object now keeps its place in the stack.
+- *Project package* and *Project as a folder* failed on a project last
+  saved before pages existed. The stored project is brought up to date
+  before it is exported.
+- The AI part of Settings says when it could not read its settings, instead
+  of the whole Settings screen going blank.
+- A link draws one hidden element fewer, a little less for the canvas to
+  hit-test and paint on a large diagram.
+
+**Security updates**
+- The SSH library moves to `russh` 0.65 for an advisory in its agent
+  server, a part Corelens does not use, and the QUIC library under the
+  HTTP client to its fixed releases; `crypto-bigint` and `ctutils` to the
+  releases that fix their timing advisories.
+- The build tools move to Vite 7, Vitest 5 and current typescript-eslint;
+  `npm audit` finds nothing.
+
+## 2.13.0 — 2026-10-22
+
+**Projects shared through a company folder**
+- Choose the folder your company keeps its projects in — a SharePoint
+  library synced through OneDrive, a mapped drive, any folder every
+  engineer's machine sees — under *Settings → Application → Shared
+  projects* or on the start screen. Keep a project there with one press
+  under its *Settings → Folders*, or tick it when you create one: it is
+  written as `project.corelens` with a readable `project.yaml` beside it
+  after every save, and the start screen lists every project in the
+  folder for *Open from the shared folder* on any machine.
+- Whoever saved last is what everyone opens: opening a kept project reads
+  the shared copy first and takes it when a colleague has saved since. A
+  lock file names who has a project open; a second engineer sees a banner
+  and is told the later save wins, not stopped. Saved logins, event
+  history and probe samples never go to the folder.
+
+**Exports**
+- *Project package with saved credentials* carried every credential in the
+  vault, other projects' included. It now carries the ones this project
+  refers to and no other, and the status line says how many.
+- *This page* at the top of the Export menu now narrows every export, not
+  only the drawings: the CSV tables list that page, and a package or a
+  folder exported with it is a one-page project of that page and its
+  checks, which imports as one.
+
+**The chrome**
+- Every menu in the top bar closes when you click anywhere else or press
+  Escape, and opening one closes the others. On a short window the Export
+  menu stays inside it and scrolls.
+- A click on empty canvas clears the selection, a multi-selection too.
+- A saved-credential rule under Discover devices is one line again:
+  match, value, credential and remove side by side.
+- The breadcrumb above the canvas names a folded group or a device, never
+  by its id.
+- A Catalyst 9400 chassis (C9404R, C9407R, C9410R) classifies as a switch.
+- The Views panel's help line reads as a sentence.
+
+## 2.12.4 — 2026-10-22
+
+**Stay inside these subnets is a boundary again**
+- A crawl with subnets listed under *Stay inside these subnets* no longer
+  logs in to anything outside them. Since 2.7 a neighbour on a private
+  address was followed regardless, and on a real network every address is
+  private, so a survey of one /24 walked three hops into the rest of the
+  estate. A neighbour outside the subnets is still drawn from what its
+  neighbour said, and never dialled, so its own neighbours are never seen.
+  A seed you typed is always dialled. Both engines, the default gateway
+  and the address chosen from a device's ARP table follow the same rule.
+- **Discover everything**, a tick under the subnets, is the old behaviour
+  on purpose: every neighbour of a kind ticked under *Log in to* is
+  followed wherever its private address is, and the subnets then only add
+  public ranges the crawl may enter. Off by default, remembered with the
+  scan and in a profile. The note beside it, the dry run and the first
+  line of the debug log all say which run you have set up.
+
+**Catalyst 9400**
+- A Catalyst 9400 chassis (C9404R, C9407R, C9410R) now classifies as a
+  switch. The model list knew the family name and the one 9600 model it had
+  met; a Catalyst 9000 is now recognised by the shape of its model number,
+  so the next one needs no entry.
+
+**Dependencies**
+- `rustls-webpki` 0.103.16 and `webpki-roots` / `webpki-root-certs` 1.0.10,
+  for this week's advisories on certificate verification and the bundled
+  roots; they are what the collector's HTTPS clients verify device APIs
+  with.
+
+## 2.12.3 — 2026-10-17
+
+**The strip's menus show again**
+- Filter, Arrange, the grid, the page and the zoom menus in the canvas
+  strip opened without showing anything since 2.10.0: the strip clipped
+  whatever hung below it. They show now. The test that watched them was
+  measuring where the panel was rather than whether it could be seen; it
+  now checks what is under the pointer, for every menu in the strip.
+
+**Dependencies**
+- `rustls` 0.23.46 and `zip` 9, for the advisories published this week.
+  The one remaining copy of the older `zip` is inside the updater plugin's
+  path for zip-wrapped Windows updates, which these releases do not use;
+  the reason is written beside the audit's ignore list.
+
+## 2.12.2 — 2026-10-11
+
+**The page fits around the diagram**
+- *Fit page to content* draws the sheet around what is on it. A diagram
+  that had drifted to the right no longer keeps an empty half-sheet on the
+  left; a diagram smaller than one sheet gets a full-size sheet centred on
+  it, and one that already sits inside the starting sheet keeps it. *Fit
+  view* fits that sheet, so the diagram fills the window.
+
+**Racks**
+- A vertical PDU is drawn as a bar down the post, wide enough to read, with
+  its name along it and a socket for each outlet; power cords land on the
+  socket they are plugged into. The SVG and DXF exports draw the same.
+- A zero-U item can stand down either post: choose it and press *Move to
+  the left post*, or back to the right. The faceplates make way on that
+  side, and the exports follow.
+- A chosen box in a rack shows a grip and a bar along its bottom edge. Drag
+  the bar to make the box taller or shorter by whole U — the top stays where
+  it is, the new span is previewed, and a span another box holds is refused
+  with the reason. The inspector's *Rack units* field still works.
+
+## 2.12.1 — 2026-10-10
+
+**A new signing certificate, under the new name**
+- The Windows installer is now signed by `corelens.us Code Signing`, issued
+  by the app's own root, `corelens.us-Root-CA` (valid to October 2036).
+  Builds up to 2.12.0 were signed by the Coreview-era certificate; a machine
+  that trusted that root must import the new one as well before this
+  installer, and every one after it, validates. The steps are in
+  `docs/INSTALL-WINDOWS.md`.
+- The root's public certificate ships inside the installer, in the
+  application's folder, as well as beside it
+  on the release page, so it is to hand on every machine the app is on.
+- The build fails if the certificate in the repository's secret is not the
+  one published in `brand/`, so the install notes always describe the
+  certificate that actually signed the file.
+
+## 2.12.0 — 2026-10-10
+
+**Coreview is now Corelens Desktop**
+- The app has a new name. It installs as **Corelens Desktop**, beside the
+  Coreview it replaces rather than over it; uninstall Coreview once
+  Corelens Desktop has opened your projects.
+- Nothing is left behind. The first time Corelens Desktop starts, it copies
+  what Coreview kept on this computer into its own folders: every project
+  and folder, the saved logins (still encrypted), the settings, the logs
+  and diagnostics, the view settings, each project's undo history and any
+  unsaved recovery copy. A vault key kept in the system keychain is moved
+  across, so the vault still opens by itself. Coreview's own folders are
+  copied, not moved, and are never touched again.
+- `.coreview` project files, and icon folders described by a
+  `coreview-stencils.json`, open as before. New exports are `.corelens`.
+- Close Coreview before the first start of Corelens Desktop, so what is
+  copied is what was last saved.
+
+**Tools, dissolved**
+- The Tools screen is gone, and what it held lives where it is looked
+  for: **Compare runs** in the panel's Monitor group; the two imports
+  behind **Import…** in the top bar, side by side, then the one chosen;
+  **Racks**, **Inventory** and **Settings** on the rail.
+- The rail is two blocks: the modes that keep the diagram — Diagram,
+  Discover, Monitor, Paths, Backups, Terminal — then, after a rule, the
+  screens that take its place — Addresses, Racks, Inventory — with
+  Settings at the foot. Ctrl+1 to Ctrl+9 follow that order.
+- Every full screen has the same frame: *Diagram › its name* along the
+  top with its tabs beside it, a tree down the left where it has one,
+  content held to a readable width. **Esc**, or *Diagram* in that line,
+  goes back to the drawing; there is no separate Back button.
+
+**The address register as a workbench**
+- The subnets down the left as a tree, each with how full it is; the
+  chosen subnet's addresses on the right; **Allocate**, **Split & merge**
+  and **Hierarchy** above them, starting from that subnet. Three views —
+  Addresses, Utilisation, History — and the sites, tenants and fields
+  behind a cog.
+
+**One way of typing a filter**
+- The search, the dock's lists and the register share one grammar: words,
+  `field:value`, `-` to leave out, quotes for spaces. `status:down`,
+  `type:router`, `tag:lab` and `kind:address` work where they mean
+  something, and the dock lights what it kept on the canvas.
+**The start screen**
+- Before the first project, three ways in: **Map a network** from one
+  address or name — a project is made, named after that address's /24 and
+  the date, and opens on Discover with the seed already in — a blank
+  project, or an import. The samples show the network each one draws,
+  from its own devices. Once there are projects, the list comes first and
+  the samples are a row of names beside it.
+
+**Accessibility, built in**
+- The rail is one stop for Tab: the arrow keys, Home and End move along
+  it and Enter opens the item; **Ctrl+1** to **Ctrl+9** go straight to its
+  first nine items from anywhere, and holding Ctrl shows the digits.
+- Buttons and fields are at least 32 px tall, small buttons and tabs at
+  least 28, checkboxes 18; the focus ring sits just outside a control's
+  border instead of over the next one, and a field shows focus with a
+  ring as well as its border.
+- A table row that does something when clicked takes Tab and Enter, and
+  Up, Down, Home and End move between rows; moving through the
+  monitored list no longer nudges the device the last row selected.
+- A device's recent-status strip takes focus: Left and Right move a cursor
+  along it, with the time and status at the cursor printed underneath —
+  and, with no cursor, the time and status now.
+- High contrast is a bigger, heavier build: never under 115 %, controls
+  with two-pixel edges, links underlined, the open tab marked by a heavy
+  underline, the row under the pointer outlined. It is in the command
+  palette as well as Settings.
+
+**What a link is, in its line**
+- A bundle is drawn as a double line, a tunnel dashed, a logical (layer-3)
+  hop dotted and a transit circuit heavier, so what a link is still reads
+  when its labels are hidden. Corelens works the kind out from what a
+  crawl found — a port-channel's members, a tunnel, a routed hop — or from
+  a WAN cable type; **Kind** in the link's inspector sets it by hand. A
+  line style chosen on the link still wins. The export draws the same.
+  Discovered tunnels used to be dotted and layer-3 hops dashed; they now
+  follow the kinds.
+- Orthogonal links turn with an 8 px corner.
+- Port chips that would land on each other — two neighbouring devices'
+  chips, say — are slid apart along their own links. A device with more
+  than three links shows *5 links* under its name and keeps its chips
+  until the link or the device is selected or pointed at, or you zoom in
+  past 120 %.
+- A traced path puts an arrow on each link along it, pointing the way the
+  packet goes, and takes them away again when the trace is cleared.
+
+## 2.11.0 — 2026-10-10
+
+**Arrange by layer**
+- The layered arrangement is a button beside Fit, and goes by that name
+  everywhere it appears. Tiers are 160 px apart and neighbours 96 px; the
+  order within a tier is settled by barycentre sweeps in both directions,
+  keeping the order with the fewest crossings; each device is centred over
+  what hangs off it; a fan of more than twelve single-link devices wraps
+  into two rows under its parent; a group the types say nothing about is
+  ranked from the device fewest hops from the rest of it.
+- A device moved by hand after an arrangement is pinned: the next
+  arrangement leaves it where it was put, gathers what hangs off it
+  underneath, and says how many it left. **Unpin moved devices** on the
+  Arrange menu releases them. **Lay out radially** is on the Arrange menu
+  as well.
+
+**The words for a device's health**
+- *Up* for a device that answers, *Not checked* for one no check has run
+  against — a different thing from *Down*, a check that got no reply. Not
+  checked shows as a dashed outline, not a filled dot, because nothing was
+  measured. The top bar's four health counts are buttons now: each opens
+  the monitored list it stands for, Down filtered to the down devices. A
+  project no check has run on says so, with Start checks, at the top of
+  the list.
+
+**Discover and the terminal dock on the right**
+- Discovering devices and the terminal open down the right of the window,
+  beside the inspector rather than in place of it: Discover at a narrow
+  column with its step headers staying in sight and a footer carrying the
+  Discover button and a one-line summary of the run; the terminal at half
+  the window with its session tabs and its own footer. The wide tables —
+  the monitored objects, the paths, the backups — stay along the bottom.
+  The side is kept per tab, so moving one does not move the others.
+
+**Clusters: chips, a breadcrumb and the dock as a tree**
+- A device holding six or more folds to a 22 px chip that says what is
+  inside and the worst of it — *12 access · 2 down* — and opens on a
+  click, with the view brought to the fan. Zoomed out past 40 %, where
+  the labels go, every such fan folds on its own; **Fold fans when zoomed
+  out** on the Arrange menu turns that off. A breadcrumb at the top-left
+  of the canvas names the way back in and how much is folded.
+- **Collapse by site** folds each site (or group) into one box with a
+  chip; **Collapse below** a role folds the fans under every device of
+  that role; **Expand everything** opens all of it.
+- The Monitored objects table is a site › role › device tree, links under
+  each site. A branch counts what it holds and what is wrong; the
+  branches that will not fit the panel fold first, the one holding the
+  canvas selection stays open and its row comes into view, and a branch
+  opened or closed by hand stays as it was left.
+- The strip's menus close on Escape and on a click elsewhere, as the top
+  bar's export menu already did.
+
+## 2.10.0 — 2026-10-10
+
+**The interface, redesigned**
+- One graphite palette with a faint blue bias replaces four unrelated
+  greys; status colours brightened so that *down* is the brightest of the
+  four; the type scale re-valued so that body text is 14 px and nothing in
+  the chrome is under 11 px; one uppercase treatment, for section
+  headings only.
+- A device's colour is what it is — seven families instead of twenty-six
+  tints — and never changes with its health. Health is drawn beside the
+  glyph: a ring and a badge for warning and down, a dot for healthy,
+  nothing for a device nobody has checked. "Unknown" no longer prints under
+  every node, a link nobody watches is a neutral grey, and a warning link is
+  dotted as well as amber.
+- The top bar: one health strip with dim zeros, **Start checks** as the one
+  filled button that becomes a running pill with **Stop**, names that
+  ellipsise instead of clipping, and the clock in sight on every screen.
+- One strip of icon buttons above the canvas replaces two rows of word
+  buttons and the floating drawing bar; Save, Undo and Redo move to the top
+  bar; the page tabs are underlined.
+- The dock shows the group the rail has chosen first, with underline tabs;
+  the lists get a head with the filter and **All · Problems · Down**; a grip
+  resizes the dock, a button maximises it, and a strip at its top says when
+  anything is down.
+- The inspector summarises the diagram when nothing is selected and names
+  the selected device in its title.
+- The targets table and the address register follow one contract: fixed
+  columns, numbers right-aligned, identifiers in mono, a banded meter.
+- The palette lists the network's shapes first as rows; one empty state
+  speaks for every panel; Settings sits in two panes with a section nav.
+- A chrome icon set replaces every borrowed Unicode symbol.
+- A zoom-driven level of detail was built, measured on a production build
+  against the canvas benchmark, and left out: it made nothing faster and
+  zooming a 5,000-device page slower. The far view keeps the rule it had.
+
+## 2.9.0 — 2026-10-09
+
+**Updates**
+- Tools → Settings has **Check for updates**: one request to this
+  repository's GitHub Releases for the newest release's manifest, sent only
+  when the button is pressed. It says you have the latest version, or names
+  the newer one with its date and notes and offers **Install and restart**,
+  which verifies the download's signature against the key built into the app
+  before running the installer; a download that fails that check is refused
+  and says so.
+- **Check automatically when Corelens starts**, beside it, is off until
+  ticked. With it on, the same request goes out at start and a newer
+  release is announced by an **Update to …** button in the top bar. With it
+  off, which is the default, Corelens contacts nobody.
+- Every version is now published as a GitHub Release, with the installers,
+  their updater signatures and checksums, and these notes beside them.
+
+## 2.8.0 — 2026-10-09
+
+**Backups**
+- A backup can be taken over SNMP from Cisco IOS, IOS-XE and NX-OS: with
+  the new tick on the Backups tab, each device is asked — one write into
+  Cisco's configuration-copy table, with a read-write SNMP credential — to
+  send its running or startup configuration to the SFTP server named under
+  Tools → Settings, and Corelens collects the file from there and files it
+  like any other capture, so history and before/after work unchanged. The
+  SFTP server and its login live in Settings; the login is a vault kind of
+  its own and is never offered to a device. A device without the table, or
+  one that refuses the write, is read over SSH as before, and the run says
+  why. Built from the MIB's definition; unverified on hardware until a
+  Cisco has answered one.
+
+## 2.7.1 — 2026-10-08
+
+**Documentation**
+- README, the Windows install guide, the signing notes and the architecture
+  notes brought up to date: the installers CI publishes and their artifact
+  names, the dependency and command counts, and where secrets live.
+- The user guide describes every saved login being tried wherever Corelens
+  logs in.
+
+Nothing in the application changed since 2.7.0; this release rebuilds both
+installers from the same code.
+
+## 2.7.0 — 2026-10-08
+
+**Discovery**
+- Every login saved in the project is tried on a device that refuses the
+  first, then any second login typed for the run, under both engines — and
+  the same everywhere else Corelens logs in: backups, the SSH terminal, Path
+  check, Tracert and Path-Trace's checks from a device. Only a refused login
+  moves on to the next; an unreachable device is not retried once per login.
+- A **Scan** box beside each subnet: the subnet is swept for devices that
+  answer on the login port, and each one found is logged into, identified as
+  a switch, router or firewall, and followed like any neighbour, so devices
+  no CDP or LLDP neighbour names are still found.
+- Switches, routers and firewalls on private addresses are followed even
+  outside the subnets listed; the filter decides only which endpoints are
+  logged into.
+- NVIDIA Cumulus 5 (NVUE) and Aruba switches are read by both engines, with
+  their neighbours' addresses.
+- A Catalyst 9600 core classifies as a switch.
+
+**Topology**
+- Point-to-point routed links (/30, /31, /127) are drawn between the two
+  devices that share them, on the right interfaces, even where CDP and LLDP
+  are off, and say that the shared subnet is where they came from.
+- A finished run keeps its devices as finished.
+
+**SSH**
+- Reach a device through the one that found it (device-hopping SSH).
+- The terminal shows each login stage, and keeps its session when you leave
+  the screen and come back.
+
+**Interface**
+- The canvas filter fits its window.
+
+## 2.5.0 — 2026-09-30
+
+The first release in which the catalog-driven collector is what **Discover
+devices** runs, and the first checked against real hardware end to end.
+
+**Discovery**
+- *Discover devices* runs the Corelens collector by default: each device is
+  recognised and sent only its own OS's read-only commands; CDP/LLDP
+  neighbours, the default route's next hop and neighbours known only from
+  ARP are followed within the hop, device and subnet limits. A next hop
+  outside the private ranges is followed only when a subnet limit names it,
+  so a login is never offered to a provider's router unasked. The classic
+  crawler stays selectable.
+- The run survives a tab change, lists each device that failed with the
+  reason, and says which command a device last answered.
+- A FortiGate's policies, address objects, FQDN resolutions, managed
+  FortiSwitches and FortiAPs are read over its REST API when an API login
+  is chosen; the login carries its HTTPS port.
+- ArubaOS-CX switches are asked their own LLDP and MAC-table spellings.
+
+- A stuck device no longer ends the run; Stop stops at once; a sidecar that
+  stops answering is replaced.
+- FortiOS 7.6 replies that ntc's templates refused are read by Corelens's own
+  readers; a FortiSwitch has its own catalog.
+
+**Topology and paths**
+- The diagram's rows are the distance from the seed again, and devices seen
+  on switch ports sit under their switch.
+- Hosts known only from a firewall's ARP table hang off its interface, with
+  their maker.
+- A tunnel reached through itself no longer overflows the stack; a switch
+  that only switches the frame no longer hides the firewall as first router;
+  missing zone knowledge is Undetermined, not Deny.
+- Identity and placement: all-zero MACs, placeholders sharing a first label,
+  one cable claimed from both ends, known neighbours behind a router, crowds
+  beside a placed box, two strangers on a port.
+- Path-Trace from a LAN host starts at the gateway, not at a switch whose
+  management address shares the subnet.
+
+**Backups and tools**
+- FortiGate and FortiSwitch backups read `show full-configuration`, send no
+  `enable`, and allow 300 s per command.
+- Tracert from a device shows each hop as it arrives and keeps them when the
+  time limit is reached.
+
+**Secrets**
+- SNMP trap-host communities and RADIUS/TACACS server keys are scrubbed from
+  support captures; a FortiGate's `ENC …` blobs never reach a database row;
+  a parse error's quoted line is scrubbed.
+
+**Sidecar**
+- A slow SSH banner is waited for; a session a timeout closed is reported
+  closed; a failed open closes its connection; the escalate step passes the
+  vocabulary; FortiOS paging is restored outside the VDOM; an unlisted VDOM
+  is refused.
+
+**Packaging and build**
+- Batch files are ASCII with CRLF, so the Windows build runs them as written.
+
+- The sidecar starts with no console window on Windows.
+
+Not in this release, logged: Tracert and Collect surviving a tab change
+, a cable between two uncollected neighbours on the review,
+VRF-aware next-hop resolution, and the EVE-NG platforms.

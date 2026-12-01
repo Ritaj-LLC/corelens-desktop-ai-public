@@ -69,6 +69,7 @@ an invented example shows the problem just as well.
 
 The terms of use are in [LICENSE](LICENSE). Corelens is built on open-source
 components that keep their own licences; they are listed with their licence
-texts in full in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+texts in full in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). What
+changed in each release is in the [release notes](RELEASE-NOTES.md).
 
 Corelens Desktop AI is published by Ritaj LLC.
