@@ -2,6 +2,872 @@
 
 Newest first.
 
+## 2.24.8 — 2026-12-10
+
+A second look for the diagram: Blueprint Classic, drawn like a printed
+network drawing.
+
+**New**
+- **Blueprint Classic theme.** The button beside the background toggle on
+  the canvas toolbar switches it on and off; the choice is remembered on this
+  computer. The diagram is drawn on a white sheet with flat front-panel art
+  for firewalls, routers, core switches, spines, leafs, servers, blade
+  chassis and storage, blue clouds for carriers, and names in bold capitals.
+- **Links coloured by what they join.** Fabric links black, access links
+  blue, the outside of a firewall red and its inside green; a bolt marks a
+  carrier circuit, and a link that is down is dashed red. A legend in the
+  corner says which is which.
+- **A title block** along the foot of the drawing: created on, created by,
+  last modified, customer, drawing title and page. It can be hidden on
+  screen and is always in the theme's exports.
+- **Exports follow the theme.** SVG and PNG come out as the screen shows
+  them; PNG is written at three times the drawing's size.
+
+Nothing about a project changes: switching back to the standard theme gives
+the diagram exactly as it was.
+
+## 2.24.7 — 2026-12-07
+
+Settings opens one section at a time, the project list marks only what you
+chose, and a drag leaves nothing behind on the diagram.
+
+**Changed**
+- **Settings shows one section at a time.** Choose a section in the list and
+  only that section is shown, instead of one long page. The section you
+  chose last is remembered on this computer, and buttons elsewhere that lead
+  to Settings (the licence, updates, AI) open the right section.
+- **The project screen's list marks only what you chose.** One selected
+  style, the same as in Settings, on the item actually chosen in each group.
+
+**Fixed**
+- **Alignment guides no longer stay on the diagram after a drag.** A device
+  lined up with a row and spaced from it at the same time could leave its
+  guide lines behind.
+- **Other things a drag left behind are cleared too:** a selected device's
+  outline left where the device had been, and a selection box left after a
+  press was cancelled or the window lost focus.
+
+## 2.24.6 — 2026-12-06
+
+The Rust session engine can now be turned on from Settings.
+
+**Changed**
+- **Settings → Session engines always shows.** In 2.24.5 the page appeared
+  only when Corelens was started in a particular way, so there was nothing to
+  find. At its top is "Let me use the Rust session engine", off by default
+  and kept for this computer; it applies from the next collection, with no
+  restart.
+- **With it on,** each kind of device can be given the Python collector or
+  the Rust session engine, and the Collect panel offers "Compare the two
+  session engines on this run".
+- **With it off,** every kind of device uses the Python collector, as before.
+
+## 2.24.5 — 2026-12-06
+
+A second way of talking to devices is built in, switched off: nothing
+changes in how Corelens collects unless you turn it on. The rest of this
+release is work on Corelens itself that you do not see.
+
+**New, off by default: the Rust session engine**
+- **Settings → Session engines** chooses, per kind of device, what carries a
+  collection's sessions: the Python collector, which every kind of device
+  uses as before, or the new Rust session engine. The Python collector
+  stays the default and stays in the installer.
+- **A run can compare the two engines.** With the comparison ticked, each
+  device gets two logins, one after the other and never at once: the
+  collection's own, then a second through the other engine sending the same
+  read-only commands. A difference is recorded as where it was (device,
+  command, line), never as what the device said.
+- **Older switches.** The Rust engine offers SHA-1 key exchange, CBC ciphers
+  and SHA-1 MACs only to the addresses you name for them.
+- **Not yet checked on real equipment.** Both engines agree on every
+  simulated network; how the Rust engine meets real devices is what the
+  comparison is for.
+
+**Behind the scenes**
+- The tests no longer depend on timing, so a slow machine cannot fail them.
+- The Rust code follows one standard layout, and the code checker is
+  current and runs on every change.
+
+## 2.24.4 — 2026-12-06
+
+Drawing a link between two devices shows the line again while you drag it.
+
+**Fixed**
+- **The link being drawn is visible.** In 2.24.0 to 2.24.3 the line that follows
+  the pointer from one device to another was not painted until the link was
+  made, so it looked as if nothing was happening. It shows again from the
+  moment the drag starts.
+
+## 2.24.3 — 2026-12-05
+
+The same as 2.24.1 and 2.24.2 for anyone using Corelens: one more release
+check now tests what is promised rather than a timing, so the installers
+could be built. The Windows fix of 2.24.1 is included.
+
+## 2.24.2 — 2026-12-05
+
+The same as 2.24.1 for anyone using Corelens: two of the release's own
+checks were made to wait for what they test instead of a fixed time, so
+the installers could be built. The Windows fix of 2.24.1 is included.
+
+## 2.24.1 — 2026-12-05
+
+A fix for Windows. When an assistant asked the Corelens bridge for something
+while the app's window was closed, and the request was refused because local
+only was on or the workspace keeps assistants out, Windows lost the record of
+that refusal, so it never reached the audit ledger. Every such refusal is now
+kept and written to the ledger at the next start, as on macOS and Linux.
+
+**Fixed**
+- **Refusals given while the window was closed reach the ledger on Windows.**
+- **An Ollama address of 0.0.0.0 is explained.** When 0.0.0.0 or [::] is set
+  as the Ollama address and nothing answers, the message says that is the
+  address Ollama listens on and suggests http://127.0.0.1 with the same port.
+
+## 2.24.0 — 2026-12-05
+
+Changes to Arista EOS, Cisco IOS XR, Cisco ASA, FortiOS and PAN-OS devices are
+now driven by procedures of their own, a change can be exported as the record
+a change board accepts, a collection run can be asked named questions and
+checked against assertions you write, a firewall's policy can be read into
+one model and written for another vendor, a failure can be modelled before it
+happens, a diagnosis is drawn on the map, a project's ledger can be forwarded
+to your own syslog server, shapes can be resized and styled together, a new
+layered arrangement crosses fewer links, large pages hitch much less, Visio
+stencils become icons on Windows, a licence is tied to one computer,
+workspaces get their own documents, logins and ledger, and the terminal can
+explain what is on its screen.
+
+**Tested on simulated devices, not yet on real hardware.** No change
+procedure has yet been run end to end against a real device of its kind:
+those for Cisco IOS, NX-OS, Aruba AOS-CX and Junos, and the new ones for
+Arista EOS, Cisco IOS XR, Cisco ASA, FortiOS and PAN-OS, were written from
+the vendors' documentation and tried on simulated devices only. The approval
+dialog says so whenever a change reaches a device whose procedure has not
+been checked on hardware. Review those changes on the device as you would any
+new tool, and keep a console path open. The firewall policy model, the policy
+writers, the PAN-OS object and zone reader, the intent checks and the failure
+model below are also built from documentation and from collected runs, not
+from a device in front of us.
+
+**New: changes to more devices**
+- **Arista EOS.** A change keeps a copy of the running configuration on flash,
+  opens nothing while another configuration session is pending, and is typed
+  into a session of its own. The device's own diff of that session is held to
+  what the lines do; where it shows more, the session is aborted and nothing
+  is committed. The session is committed under a commit timer and confirmed
+  once the checks pass; otherwise the device puts the configuration back
+  itself when the timer runs out. A rollback reads each hunk of the device's
+  diff on its own, so another administrator's change is not undone with it.
+  Saving is an approval of its own.
+- **Cisco IOS XR.** Before the push, the newest commit, the configuration
+  inconsistency alarms and the open configuration sessions are read; a raised
+  alarm or another open session stops the push before anything is written.
+  The lines go in under `configure exclusive` and the trial is committed with
+  `commit confirmed`. A change that is held is never confirmed: the device
+  puts the configuration back, at the latest when the timer runs out. A
+  rollback after confirm is previewed, loaded and committed in one exclusive
+  session so no commit can come in between the last read and the write, and
+  refused when another commit came after the change's.
+- **Cisco ASA.** An ASA in single-context mode, alone or the active unit of a
+  failover pair, is changed with a copy of its running configuration kept on
+  disk0 and rolled back by the reverse lines. Multiple-context units, standby
+  units and Threat Defense images are refused before anything is sent. Access
+  list order is understood: a line typed with a position goes there, and a
+  removal is put back at its position. A secret the ASA shows only as
+  `*****` is never typed back, and a proposed line holding that mask is
+  refused. Saving is an approval of its own, and no reload is ever scheduled.
+- **FortiOS and PAN-OS.** Both run on procedures that neither discard nor
+  commit what is not yours. A PAN-OS change takes a commit lock, reads whose
+  changes are pending, types nothing while this login already has some of its
+  own, commits only this login's changes, and on a refused line reverts only
+  this login's; another administrator's candidate is left as it was. On
+  releases without a commit limited to one administrator, it works under the
+  configuration lock and only while nobody else has pending changes.
+- **PAN-OS changes can be rolled back.** Until now a PAN-OS change had no
+  rollback. The file saved before the push is loaded under both the commit
+  and the configuration lock, previewed with `show config diff`, and committed
+  for this login only, and only while no administrator has pending changes.
+  Where the loaded file cannot be reverted, both locks are kept so that nobody
+  commits it, and the record says it is still in the candidate and how to
+  clear it.
+- **FortiOS.** A FortiGate that saves only by hand is told so on the change
+  card, with a separate approved save. A FortiGate in `cfg-save revert` mode
+  is refused before anything is sent. A FortiOS change still has no rollback
+  once committed: a revision restore reboots the unit and is never offered.
+- **A change exports as a change record.** `propose_config_change` takes an
+  optional ticket, class (standard, normal or emergency) and window, shown in
+  the dialog as given by the proposer until you edit or confirm them. Nothing
+  that approves reads them: an emergency change is still approved per device.
+  The record, as JSON and PDF, holds requester and approver, devices, the
+  configuration's hash before and after, the predicted and actual difference,
+  every command and reply with its time, the blast radius, checks, timer,
+  confirm, read-back and any rollback. It is refused, and nothing is signed,
+  when the ledger it is built from does not verify, or when the ledger's
+  signed checkpoints say it was rewritten, cut short or pruned without a
+  signed anchor. A device never read after the change has no "after" hash.
+- **The change card shows its blast radius in full.** The class and why it
+  was raised, the age of the run it was worked out from, whether that run's
+  copy of the device still matches, each object reached with the device,
+  command and time it was read at, everything that cannot be assessed in words,
+  and the devices to be read with the addresses dialled. Text read from a
+  device is shown in a box of its own and never built into a sentence.
+- **Each device says what undoes its change.** The approval dialog gives the
+  platform's own account: what is kept before the push, whether the device
+  reverts by itself and after how many minutes, what a refused line does and
+  whether the change survives a restart. A timer counts down to the device's
+  deadline, which only ever moves earlier; reaching zero sends nothing, and
+  what the device holds is what the read-back finds. A change rolled back on
+  approval is not said to have reverted by itself.
+- **Junos rollback goes back to the right commit.** Where a device logs the
+  confirm of a `commit confirmed` as an entry of its own, rollback now finds
+  the change's commit by its comment and goes back to the entry before it.
+  It writes nothing where the change's commit is not in the log, is claimed
+  by more than one entry, or has another commit after it, and names what
+  going back would also undo. A commit carrying the change's confirm comment
+  is taken as its confirm only where Corelens sent it; another
+  administrator's is named and left alone.
+
+**New: asking the network and checking it**
+- **Named questions over a collection run.** *Where is* a MAC, an address or a
+  name; which ports carry a VLAN; whether both ends of a trunk allow the same
+  VLANs; who routes a prefix, with every equal-cost route; and a device's
+  neighbours and interfaces. Every fact cites the device, table, command and
+  time it was read from and says what the run saw then, never where a thing
+  is now. A table a device holds nothing of says why instead of reading as a
+  pass. An assistant asks the same questions with `ask_network`; no SQL and
+  no free text.
+- **Where is uses the newest collection run.** Answers name the switch and
+  port, with the likeliest port marked and the command, device and time
+  behind it. Without a collection run the crawl is searched as before.
+- **Intent checks.** On the Collect tab, build assertions by kind: every VLAN
+  a trunk carries is defined on its switch, both ends of a trunk carry the
+  same VLANs and native VLAN, no port that is up runs half duplex, both ends
+  of a link agree on speed and duplex, a table holds so many matching rows,
+  and a flow is reachable, isolated, or passes only through a device or
+  firewall zone. Each is judged over a run: pass, fail with each failure and
+  its evidence, or not judged with the reason, never a pass by default. They
+  are saved in the project. When a collection or an import finishes, the new
+  run is checked against the one before it and what newly fails is said first.
+  An assistant can list and judge them (`intents`) and, inside an approved
+  investigation, draft one for you to add; an added draft comes in as the
+  typed check only, without the name the assistant gave.
+- **A run timeline on the Collect tab.** Runs newest first with their change
+  counts; mark a run as working, pin its replies, compare two runs, and see
+  what changed since the newest run marked working, never a guessed one.
+  *Ask AI about this* is offered only when the chat is on, agreed and has a
+  provider ready, and never to a remote provider in a local-only workspace.
+- **The timeline chooses the run for the intent and what-if panels**, instead
+  of always the newest. A run that cannot be modelled for what-if says why,
+  and asking about it is turned off.
+- **Each run on the timeline shows the intents whose verdict changed** against
+  the run before it: pass to fail, fail to pass, or to not judged. Clicking one
+  opens the intent panel on that run with the change in view. Verdicts are
+  worked out when shown from the runs as kept; no device is asked, a run that
+  cannot be checked shows no change and says why, and not judged is never
+  shown as a pass.
+- **A firewall's policy in one model.** Rules are read from ASA, FortiOS and
+  PAN-OS into one form, in the order the device evaluates them, with the row
+  each came from; settings with no place on another vendor, such as a
+  FortiGate's security profiles, are kept as written, and what has no form
+  elsewhere is said rule by rule.
+- **Migrate a firewall's policy to ASA, FortiOS, PAN-OS or Juniper SRX.**
+  Under your map of zones and interfaces, a policy read from a run is written
+  as configuration text for you to review, never sent or proposed to a
+  device, and said to be untested on one. Each rule is translated whole or
+  listed as not mapped with its reason, every assumption is listed with the
+  rules it concerns, and an equivalence check runs every flow class through
+  the source and the translation and lists each difference.
+- **PAN-OS objects and zones are read.** Address, address-group, service and
+  service-group objects and zones come from the running configuration, so
+  rules that name them are decided instead of left undetermined; objects are
+  told apart by kind, name and scope (shared or a vsys). A service with no
+  port or protocol is left unresolved rather than read as every port, and a
+  rule entry that is a single name is no longer read as an application. The
+  reader is built from Palo Alto Networks' documentation and has not yet met
+  a firewall.
+- **Firepower Threat Defense is collected as an FTD.** Its bare `>` prompt and
+  its pager are recognised whether the run fingerprints it, starts from a hint
+  or checks it live, and a command it refuses is kept as refused, not as an
+  answer. A hardware FTD (Firepower 1000, 2100 and 3100) is now sent to its
+  FMC for its policy, NAT and objects, as a virtual one already was. Every
+  command sent to an FTD is on the read-only list.
+- **FMC objects and ports are read correctly.** A port object read from an
+  FMC is a service, no longer an address with nothing in it, so a rule naming
+  a port group with a range in it is decided. A rule's source ports are
+  matched by the flow's protocol first, so a TCP flow is no longer left
+  undetermined at a rule whose only source port is UDP.
+- **Model a failure.** For a device or link taken down, see which prefixes
+  lose their way, which subnets are lost, and what happens to your flows of
+  interest: no path, rerouted, equal-cost paths narrowed, a firewall verdict
+  changed, unchanged, or not judged and why. It is a static model over the
+  collected tables: routes are not withdrawn, routing protocols and spanning
+  tree are not recomputed, only collected routes are known and only the flows
+  named are traced. Every result says so first. Nothing is sent to a device.
+- **What a proposed change would do, before it is made.** The what-if panel
+  takes a change's lines and models them on a run: static routes, VLANs,
+  SVIs, trunks and access ports, shutdowns, ACL entries, ASA access lists,
+  objects and NAT, FortiOS and PAN-OS policies. It shows which flows would be
+  rerouted, narrowed, blocked or allowed, each citing the rows it rests on. A
+  line it cannot model is listed as not modelled, and every flow the change
+  might still deliver or newly allow is then shown as not judged, never as
+  safe. Nothing is sent to a device. Where a gateway group's active router
+  goes down, the next is chosen as HSRP and VRRP do (priority, standby,
+  preempt, address owner), GLBP keeps its forwarders, and a group with every
+  member down is no way through.
+- **Diagnose shows its sources.** Under a finding, one line per answer gives
+  the device, the command as sent and when it was answered.
+- **A diagnosis on the map.** A diagnosed path is drawn leg by leg on the page
+  that holds it, with the failing hop marked and degraded hops shown; click a
+  hop's badge to see what it was judged on. Every other diagnosis is drawn
+  too, including findings about a link, devices that were not checked and
+  hops folded behind a chip. Device text is quoted, never read as markup, and
+  nothing of a diagnosis is saved in the project. PDF, Markdown, the picture
+  exports and Visio show what the map shows of it.
+- **Incident reports.** An investigation can be written up as an incident
+  report in the project's reports folder: its commands and times, the cited
+  cause, the changes proposed under it and what is still unknown, built only
+  from kept facts with every section redacted. It comes in an engineer's
+  version and a customer's, which keeps the device names and citations but
+  leaves out replies, configuration lines, ids and addresses. *Settings → AI*
+  has a Report button for each approved, closed or expired investigation.
+- **Verify an exported change record.** `--verify-audit` takes the ledger
+  export, the key's fingerprint (`--key` and its 64 hexadecimal digits, not a
+  key file) and one or more record files (`--change-record`, JSON or PDF) and
+  says whether
+  each file's exact bytes match a record in a chain that verifies. It
+  contacts no device.
+
+**New: the assistant's chat, the terminal and the bridge**
+- **Explain selection, Explain screen and Suggest next in the terminal.** The
+  chat is shown what is on the session, cleaned, with the device and lines
+  named; the terminal's text is never kept in the conversation or the log
+  (only the device, address, line numbers and size). Suggested commands come
+  back as chips, classified for the device's platform. A read-only command
+  copies as one line with control characters removed, so pasting it does not
+  run it; a command Corelens could not classify copies the same way with a
+  caution to check it before pressing Enter; a configuration line has no copy
+  and says to type it yourself. Nothing is ever sent to a session. Lines that
+  still look like a secret refuse the question. Lines are read only for the
+  project the session was opened in.
+- **The chat keeps working when the vault is unlocked part-way through a
+  conversation.** A secret learned mid-conversation no longer ends it.
+- **A New conversation button** clears the project's conversation from its
+  record, after asking.
+- **The marks of what an answer rests on stay with the conversation.** The
+  check of what each answer rests on, made when its turn ends, is kept with
+  the answer and shown again when the conversation is opened again.
+- **Refused calls read as refused.** *Settings → AI → Activity* shows a call
+  Corelens refused (local only, a workspace that keeps assistants out, no
+  project open) as refused, not as a failure, and shows the investigation
+  each call belonged to.
+
+**New: workspaces, the ledger and privacy**
+- **Workspaces on the project screen.** Projects are listed under their
+  workspaces; create, rename and delete from the rail. Deleting asks first:
+  how many projects go with it, an offer to save the workspace's ledger (one
+  signed file holding every project's chain), what
+  the deletion does not reach (shared-folder copies, backup and export folders,
+  earlier exports) and the workspace's name to be typed. Moving a project asks
+  first and says whose shared logins it leaves and gains.
+- **The workspace switches are in Settings.** Local only and assistant
+  access, set per workspace since 2.23.1, now have their own place: inside a
+  project, *Settings → AI → This workspace* sets them for the project's
+  workspace and says whether local only comes from this computer's switch or
+  the workspace's; the start screen's *Settings → AI* lists *Each workspace*
+  with both switches. This computer's local only holds every workspace on
+  while it is on. The top bar shows what the open project's workspace allows.
+- **A workspace's logins are sealed under a key of its own**, destroyed with
+  the workspace, so a copy of them opens for nobody once it is deleted. This
+  is erasure on delete, not a separation between customers: one vault
+  passphrase still opens every workspace's logins, and the keychain can open
+  the vault by itself. A vault from before is moved over at its next unlock.
+- **Move a workspace's logins to another computer** as a file sealed under a
+  passphrase of its own. Export asks for the vault's passphrase again; a wrong
+  passphrase or a damaged file imports nothing and says which.
+- **A documents folder per workspace.** A project reads its own workspace's
+  folder, so one customer's documents are never sent to a provider while
+  another customer's project is open. The folder that was set is given to
+  every workspace on upgrade.
+- **The welcome asks for a first workspace** (optional, with local only).
+- **A project's workspace travels with it.** An export, a `.corelens` package,
+  a folder export and a shared-folder copy carry the workspace's name, whether
+  it was local only and whether assistants were kept out; nothing else of the
+  workspace (no settings, folder, key or login). A project brought in joins a
+  workspace only when you pick or name one, and the stricter setting always
+  wins: a project from a local-only workspace makes the one it joins local
+  only. A damaged stamp is read as the stricter one.
+- **Each use of a workspace's saved login is logged** in the project of the
+  job that used it, even where another project was opened meanwhile, with the
+  device and time, never the secret. Deleting a workspace
+  erases its logins' uses everywhere; the chain still verifies.
+- **A licence works on one computer only.** *Settings → Licence* shows this
+  computer's request code, with Copy and Save request file…. Send it to your
+  supplier, who signs a licence for that code. A licence for another computer
+  is refused, with the reason, and so is a licence issued before this version,
+  which is tied to no computer: ask for a new one before updating a computer
+  that is licensed. The code is a one-way hash of an identifier the operating
+  system keeps (Windows: the machine GUID with the firmware's system UUID;
+  macOS: the hardware UUID; Linux: the machine id, which root can set and
+  clones keep). The app never sends it. The trial and the store edition are
+  unchanged. A licence that lists no features covers the whole app, and the
+  issuer now says so. The Windows and macOS readers have not yet run on those
+  systems.
+- **An Audit page in Settings** for the application, a workspace and a
+  project: records listed newest first, filtered by kind, device and time,
+  verified for the scope shown (Verify has moved here from *Settings → AI*),
+  and exported as JSON lines or CSV. A
+  workspace's ledger exports as one signed file that verifies offline, with
+  other workspaces' names replaced.
+- **Forward a project's ledger to your syslog server.** Off until you turn it
+  on, per project, on the project's *Audit* page in Settings. From then on each record the
+  ledger gains is sent once to the one server you name, as an RFC 5424
+  message over TLS, TCP or UDP, holding the record as kept: its fields, its
+  hashes and its body, which was redacted when it was written. The
+  application's own chain is never sent. Over TLS the server's certificate
+  and name are always checked, against the system's trusted certificates and
+  an optional CA you paste; there is no setting to turn that off, and a pasted
+  private key is refused. Over TCP or TLS, records wait in the ledger while
+  the server cannot be reached and are sent when it is back; a record sent in
+  the instant the server closes the connection can still be lost, and one can
+  arrive twice. Over UDP there is no acknowledgement: a record sent while the
+  server is down is lost. Each record carries its number and the previous
+  hash, so a gap or a repeat shows, and an export of the ledger fills a gap. A
+  record longer than 64 KB (8 KB over UDP) is sent without its content, its
+  hashes kept. Forwarding cannot be turned on
+  while local only is on for the project's workspace or this computer, local
+  only coming on turns it off, and nothing written while local only was on is
+  ever sent.
+- **More is in the ledger.** A crawl, collection, backup or live path check
+  is recorded before the first device is dialled and again when it ends; so
+  are questions to one device, each use of a saved login, an SNMP-triggered
+  configuration backup and the refusals the `--mcp` proxy gives. An action
+  that cannot be recorded does not start. A periodic SNMP check's login use is
+  recorded once per hourly roll-up, not at each use, and interactive terminal
+  sessions are still not recorded.
+
+**New: the diagram**
+- **Layered (ELK)**, a new choice under Arrange beside Arrange by layer. It
+  keeps the same tiers, internet down to access, and orders each tier to
+  cross fewer links: on a three-building campus of 70 devices and 104 links
+  it crosses 92 where Arrange by layer crosses 116. Where ELK's own order
+  would cross more, it runs once more keeping Arrange by layer's order in each
+  tier and uses the better result; where Arrange by layer would still cross
+  fewer, the status line says so. Uplinks leave
+  from the top and downlinks from the bottom where ports are named, and drawn
+  sections stay boxes with their devices inside. Locked devices, devices
+  moved by hand and locked sections never move, and a selection is placed
+  clear of the devices around it. It runs in the background with Stop, which
+  moves nothing, and a 60-second limit; each run is one undo step. Pages of
+  more than 5,000 devices are refused with a message. Corelens's own link
+  routing is unchanged.
+- **Resize and restyle several shapes at once.** With several shapes
+  selected, the inspector sets Width and Height for all, Smaller and Larger
+  by a quarter, and Same size as one of them. Each keeps its centre (with
+  grid snap, its top-left corner on the grid), symbols stay square, and
+  locked shapes keep their size and are counted in the status line. Font,
+  size and colour change a device's name and a note's text alike; bold,
+  italic, alignment and name background apply to devices. A value the
+  selection disagrees on shows as Mixed. Each change is one undo step.
+- **Fonts.** Default, Sans, Serif and Monospace, which are installed on
+  Windows and Mac and known to Visio; link labels get the same list. SVG, PNG,
+  PDF (serif text now in a serif face), draw.io and Visio carry the fonts and
+  sizes, and Visio now styles names and notes.
+- **Copy style and Paste style.** From a shape's menu, then Paste style or
+  Paste style and size on a selection.
+- **Links start anywhere on the ring, and either end can be grabbed** without
+  selecting the link first.
+- **Three or more parallel links between two devices fold into one "N links"
+  line.** Port-channels, ends on named ports, a selected link and the links a
+  diagnosis is about are never folded. Off on existing pages, on for new
+  ones.
+- **Link labels keep off devices, names, other labels and lines.**
+- **The Visio export glues links to the boxes Visio draws**, so a link to a
+  diamond, circle or cloud no longer ends off the shape or inside it, and PNG,
+  SVG and PDF exports take in a diamond's tips.
+- **Imported icons are devices in their own right, with classes.** A vendor's
+  icon set can be brought in and one icon applied to every device of a type;
+  no vendor artwork ships. Pictures are limited to 4096 pixels a side,
+  whatever their header claims.
+- **Visio stencils become icons on Windows**, as on Mac and Linux, with
+  nothing to install, and stencil packs inside zip files are read too (nested
+  two levels, with limits on entry size, total size and number of entries;
+  entries that try to leave the archive are refused; PNG, JPEG and GIF load
+  as icons as well). Many vendor stencils keep their artwork as an embedded
+  metafile (EMF or WMF), which used to come out blank: Windows now draws each
+  into a transparent PNG of 256 px on its long side. The converter ships in
+  the installer (about 10 MB more to download). The panel gives a short list
+  (stencils converted, zips opened, files skipped as not shape formats), keeps
+  failures in a fold with their reasons, shows progress with Stop, and holds
+  up to 12,000 icons. The Windows converter and the metafile drawing have
+  been run under Wine on Linux, not yet on Windows itself.
+- **Large pages hitch much less.** On a page of 500 devices and 2,000 links,
+  the worst frame when a device is grabbed or dragged is about half as long,
+  and the worst frame when zooming past 120% or 40% is less than half what it
+  was (on the heavier test page, with labels and monitoring, 283 ms down to
+  117 ms; some frames there are still slower than we aim for): the close and
+  far styles apply just after a zoom gesture ends rather
+  than in the middle of it. Only the links with an end on a moved device are
+  worked out again during a drag. With monitoring on, the dots already
+  painted move with the drawing while you pan or zoom instead of being drawn
+  again every frame; health colours and statuses keep updating. An empty
+  filter in the dock no longer makes the canvas redraw on every edit and
+  monitoring result.
+
+**What looks different**
+- **Link ends are spread apart.** Hand-placed ends that sat on top of each
+  other no longer overlap, so some existing drawings change.
+- **Links meet the drawn outline.** Links to circles, diamonds and clouds
+  end on the outline rather than the bounding box, and curves leave along
+  the outline's normal. Some existing drawings change slightly.
+- **Parallel links fold on new pages.** Three or more links between the same
+  two devices show as one "N links" line on a page made in this version;
+  existing pages keep every link drawn until *Fold parallel links* is
+  chosen.
+- **A licence must be issued for this computer.** A licence from before this
+  version is refused; send the request code from *Settings → Licence* and
+  load the new licence before updating a licensed computer.
+- **The monitor table shows at most 100 rows around the selected device** in
+  an open branch, with *Show 100 earlier* and *Show 100 more*.
+- Device connection dots and the glow along live links are drawn differently
+  so large pages pan and zoom faster (about half the time spent compositing a
+  frame of a pan on 500 devices and 2,000 links). They look the same.
+
+**Changed: installing and the public page**
+- The user guide, the Windows and Mac installation guides and the security
+  overview are published beside the privacy text, licence, notices and these
+  release notes, after a check that none names a real address, host or
+  internal document. The guide now covers workspaces, the logins a workspace
+  shares and forwarding the ledger to a syslog server, and the security
+  overview matches the commercial licence.
+- **An offline Windows installer** with the WebView2 runtime bundled can be
+  built for machines with no network. (Not yet tried on a machine with no
+  network.)
+- **Crash reports can be resolved to source lines.** Release builds keep line
+  tables in a separate symbol file and carry no build machine path, home
+  folder or account name; a release build no longer falls back to a
+  development checkout. The symbol files stay on the publisher's build
+  machine, so only the publisher can resolve a report. (Symbolising a real Windows PDB
+  or macOS dSYM, and the PDB's size, have not yet been checked on those
+  systems.)
+- The layered arrangement uses elkjs 0.12.1 under the Eclipse Public License
+  2.0; its full text and where to get its source are in the third-party
+  notices.
+- The Windows stencil converter brings libvisio and librevenge (MPL-2.0),
+  libiconv (LGPL-2.1), ICU (Unicode-3.0), libxml2 and winpthreads (MIT), zlib
+  (Zlib) and the GCC runtime (GPL-3.0 with the GCC Runtime Library
+  Exception); each one's full text and where to get its source are in the
+  third-party notices.
+- Updated `tokio` to 1.54.1 and `pin-project-lite` to 0.2.19.
+
+**Fixed**
+- **A chat question's context is redacted before it is cut to length**, so a
+  login or keyword secret straddling the cut can no longer reach the provider
+  with its first half. The same order now holds for the answer kept under
+  *Show last request*, a provider's error message and the log line of a failed
+  turn.
+- **A change whose verify command is PAN-OS's whole running configuration** is
+  compared on the whole reply, not only its objects.
+- **A device reply holding NaN, Infinity, an out-of-range number, a lone
+  surrogate or very deep nesting** is a parse error at once, instead of making
+  a run wait 60 seconds.
+- **Saving no longer redraws the whole window.** An autosave landing during a
+  drag made large pages stutter.
+- **The chat no longer ends with "the block is bound to a different
+  conversation."** Thinking is sent back under the conversation it was
+  written in, also after a terminal question or a secret learned mid-way.
+- **Commands run from configuration mode are refused** on ASA, EOS, NX-OS and
+  AOS-CX (copy, write, reload, erase and the like, however abbreviated), so a
+  save or a configuration merge cannot pass the separate save approval.
+- **A rollback that cannot check a secret** says so instead of saying the
+  configuration is as it was.
+- **PAN-OS:** a commit that gets no answer is recorded as perhaps committed,
+  with nothing reverted or sent after it, not as nothing committed.
+- **FortiGates with virtual domains** have their save mode read from where it
+  is, so a unit in revert mode is no longer taken for one that saves every
+  change.
+- **Exporting a workspace's logins** is logged only once the file is written;
+  cancelling the save dialog logs nothing.
+- **Agreeing to the chat in a local-only workspace** no longer replaces the
+  application's agreement; a call dropped because local only was turned on
+  mid-call is explained in the chat's own words.
+- **A login to IOS XR** no longer waits at its prompt where the route
+  processor is shown in front of the hostname.
+- **An interface address written with its prefix length** (NX-OS, EOS) is
+  recognised as the management address, so shutting the interface that
+  carries it is held back.
+
+## 2.23.1 — 2026-12-04
+
+A change now shows what it reaches before you approve it, checks the
+neighbours afterwards and sizes the device's own commit timer from its checks.
+A held change opens its dialog with Roll back now and Keep, and rollback is
+planned and approved like any other change. Local-only and assistant access
+are set per workspace, the vault keeps logins for a whole workspace, the chat
+cites evidence it can open, and a collection run becomes an as-built report.
+
+**New: a change's reach**
+- **The approval dialog shows what a change reaches.** It names the
+  collection run the change was worked out from and whether the run's copy of
+  the device differs from what Corelens holds now, lists every device
+  Corelens will log in to with the address it will use, and says where a part
+  of the reach is unknown.
+- **The change's class is raised** for a reach beyond the device it names and
+  for a reach Corelens cannot work out, so it is approved at the stricter
+  level.
+- **Neighbours are checked after a change.** They are read after approval, at
+  the addresses in the diagram only, and a regression on one of them holds the
+  change. A neighbour that cannot be read before the push stops the push.
+
+**New: the commit timer and the checks**
+- **The device's commit timer is sized before approval.** It is worked out
+  from the checks and neighbour reads, fixed for the approval, and read from
+  the device again right before the change is confirmed.
+- **The approval dialog lists the checks.** For each device it shows what is
+  read right before the push and again after it, each command rated, and the
+  tables compared. A change that is held opens the dialog by itself with
+  *Roll back now* and *Keep*.
+- **Each platform's safety net is data**, not code: how a device holds an
+  unconfirmed change is described per platform.
+
+**Changed: rollback**
+- **Plan rollback replaces the direct rollback.** A rollback is planned in the
+  window, for a change of the open project, and approved like any other
+  proposal; planning reads nothing from the device and sends nothing to it.
+  A rollback of a held change is offered on that change's device.
+
+**New: privacy per workspace**
+- **Local only is set per workspace.** It holds while this computer's switch
+  or the open project's workspace's switch is on; on the start screen only
+  this computer's counts. While it is on, the chat runs on Ollama on this
+  computer whatever provider is chosen.
+- **Assistants are allowed per workspace.** Every call over the assistant
+  bridge is refused while the open project's workspace has not allowed it, and
+  the bridge is off where nothing has been set. Workspaces that existed before
+  this version are told of the new setting and keep assistants out until it is
+  chosen.
+- **A call is held to one reading of these settings.** If the project, the
+  workspace, local-only or the bridge permission changes while a call is
+  running, its answer is dropped.
+- **The vault keeps workspace logins.** A login can be saved for one project
+  or for every project of its workspace, and the vault can export them.
+- **A security overview** says what leaves the computer, what is removed
+  first and what the ledger cannot show. The guide and privacy text describe
+  the welcome, tours, licence, ledger and crash and problem reports.
+
+**New: evidence and as-built reports**
+- **The chat cites evidence it can open.** Answers carry evidence handles and
+  say how much of the question the evidence covers; the assistant can open
+  a handle with `get_evidence`. Redaction is applied per section.
+- **A collection run becomes an as-built report**, as PDF and workbook, with
+  the run's inventory, addressing, a configuration summary and citations.
+  Where citations are left out, each row carries its sources instead.
+- **An optional summary written by a model.** It is labelled as such and must
+  be ticked as read before the report can go out to a customer. The tick
+  belongs to the summary it was given beside.
+- **Audit rows name their investigation.** A command or diagnosis run under an
+  approved investigation, the proposal that asked for it and its closing are
+  written with that investigation. A diagnosis outside an investigation's
+  devices or budget belongs to none.
+
+**Fixed**
+- **Another administrator's commit timer** started between Corelens's reads is
+  no longer taken as its own; a timer is confirmed only where it is the
+  change's.
+- **Junos commits are named by the change**, so the confirm is matched to the
+  right commit.
+- **Neighbours are never dialled by name.** Only the addresses in the diagram
+  are used.
+- **Data the run never read is not treated as empty.** A table that was not
+  collected no longer reads as proof that nothing depends on a line.
+- **An unknown flow raises the class** instead of passing as safe, and a
+  rollback made from reverse lines keeps its change's reach.
+- **A keep whose confirm fails** records what the device holds, read straight
+  afterwards, instead of saying it will roll back by itself.
+- **The as-built summary is held to its own project.** It follows that
+  project's local-only setting and is refused while the licence is read-only.
+- **The status of a change is answered only in its own project**, so an id an
+  assistant kept from another project finds nothing.
+- **A tool's failure in the chat is shown as a failure**, not as an answer.
+
+## 2.23.0 — 2026-12-04
+
+A commercial licence with a 14-day trial, workspaces for customers, a
+tamper-evident record of every change the app sends, changes that are checked
+before and after and rolled back by approval, a Diagnose that follows the
+path your traffic takes and asks only what it needs, a local-only mode for the
+assistant, and a much faster canvas.
+
+**Changed: the licence**
+- **Corelens Desktop AI is commercial software**, licensed by Ritaj LLC
+  under the end-user licence in `LICENSE`, not sold, and no longer free to
+  pass on. Without a licence file it runs as a 14-day trial; a licence file
+  is loaded under *Settings → Licence* and checked on the computer, with no
+  network call. A warning appears 14 days before it ends. When the trial or
+  the licence ends it becomes read-only: no collection, no AI and no
+  changes, and nothing is hidden or deleted; your data stays readable and
+  can be exported. Its identifier in the package files is now
+  `LicenseRef-Ritaj-Commercial`. The Mac App Store edition is not offered
+  under this licence for now.
+- **Live path checks follow the licence's read-only state**, like every
+  other thing that reaches the network.
+
+**New: workspaces**
+- **A workspace holds one customer's projects.** Existing projects are
+  gathered into workspaces by their customer on first start.
+- **Workspace settings and logins.** A workspace carries its own settings
+  and its own saved logins, so a customer's credentials are not offered to
+  another customer's devices.
+- **Deleting a project no longer leaves its saved Diagnose patterns
+  behind.**
+
+**New: a welcome, a first-crawl tour and what's new**
+- **A welcome on first start.** The update check stays off unless you tick
+  it there.
+- **A tour of your first crawl**, and a short *What's new* shown once after an
+  update.
+- **A list of every host the app can contact**, with the reason for each.
+- **User guides** for the assistant, local-only mode, the bridge, Diagnose,
+  getting started, troubleshooting and installing for an organization.
+
+**New: diagnostics you can send, and nothing uploaded**
+- **A crash is written down on this computer.** A failure, including one at
+  start-up, leaves a cleaned report, the latest 20 kept. A banner offers the
+  problem report the next time the app starts.
+- **Errors in the window reach the log**, cleaned and rate-limited.
+- **Export diagnostic bundle** collects the logs, crash reports, system and
+  settings into one file you can preview before saving. Addresses and secrets
+  are masked. Nothing is ever uploaded; you send the file if you choose to.
+- **Export activity.** The assistant's activity and the credential-use log
+  export as JSON lines or CSV, with secrets removed and spreadsheet formulas
+  neutralised.
+
+**New: the assistant's chat**
+- **Local only (Settings → AI).** Nothing is sent to Anthropic, OpenAI or
+  Snowflake, nor to an Ollama at another address. Every request to a model is
+  built through one check, so the chat, the model lists and the connection
+  test are all held to it. The AI bridge is switched off too, and an
+  assistant's `--mcp` proxy refuses every call while it is on. Turning it on
+  or off is written to the AI audit log.
+- **Prompt caching and cost.** Requests to Anthropic use its prompt cache.
+  The chat shows the tokens read from the cache, and the cost of each answer
+  and of the conversation at Anthropic's list prices. A model on this
+  computer costs nothing; a price that is not known is shown as not known,
+  never guessed.
+- **Cost per investigation.** An assistant contacts devices only inside an
+  investigation you approved: the devices, a command budget and a time
+  limit are shown in a dialog and nothing is sent until you approve.
+  Each investigation shows what it cost, and whether its provider bills
+  it outside Corelens.
+- **Terminal sessions know their device.** A session keeps its last 400
+  lines, cleaned, in memory only, and never written down.
+- **The chat says AI answers can be wrong.**
+
+**New: Diagnose**
+- **It follows the path the network takes.** Between two ends it asks the
+  routing hops and the switches after them, in order, with the ports they
+  enter and leave by, and every equal-cost branch. Without a collection run
+  it follows the drawn links and says so.
+- **It asks only what it needs.** After the quick checks it picks the
+  cheapest check that separates the open hypotheses, asks it, updates, and
+  repeats, until a cause is named or it says what remains unknown. *How it
+  went* shows each choice.
+- **It reads your complaint.** Synonyms, word forms and negations are
+  understood, and a complaint that names nothing on the network matches no
+  playbook.
+- **Domain specialists.** Nine specialists, from switching to wireless, can
+  be called on alone (*Focus on*), and the report says what each looked at.
+- **A command budget** per device, and a preview of what will be asked.
+- **Known issues** from 16 vendor advisories for IOS XE, FortiOS and
+  PAN-OS, matched on each device's own software version.
+- **Seen before.** A verified fix can be kept as a pattern, and a later
+  complaint of the same kind favours that cause. Another customer's project
+  sees only the kind of cause.
+- **Evidence per hop**, with the time each answer came, degraded hops marked
+  and every equal-cost path followed. Cross-device findings cite every
+  device.
+- **What changed since it last worked.** Runs can be marked as working and
+  pinned, compared table by table, and read by Diagnose.
+- **Scored on 35 simulated faults** across seven simulated networks, every
+  one named and no alarm on a healthy network.
+
+**New: the changes you send**
+- **Baseline and post-checks.** A change is confirmed only when nothing
+  unexpected moved. A change with no planned checks is not judged clean.
+- **Roll back and Keep are proposals you approve**, each with one method
+  and a preview of the lines. A refused line no longer leads to a forced
+  replace.
+- **Blast radius and path what-if.** What depends on a touched object, with
+  a citation for each, and the flows you care about re-traced with the
+  change, including layer-2 cuts.
+- **Every high-risk change asks for the device's name to be typed.**
+- **A tamper-evident ledger.** Every command a change sends and every
+  decision on it is written first to a hash-chained record, one chain per
+  project, with signed checkpoints. *Verify* checks it in Settings, or
+  offline on an exported copy. Retention and project deletion leave
+  declared, signed gaps.
+
+**New: what the crawl reads**
+- **FortiGate policy and objects** over SSH.
+- **PAN-OS over SSH and its XML API:** forwarding table, routing interfaces,
+  HA, VPN tunnels and SAs, policy-based forwarding, VLANs, IKE, OSPF
+  neighbours and BGP peers, with the capabilities read from the running
+  configuration in whichever format it prints.
+- **IOS IPsec** (`show crypto isakmp sa`, `ikev2 sa`) in the same tunnel
+  table as FortiGate and ASA.
+- **Access lists and bindings:** IPv6 lists, bindings on interfaces, ports,
+  vty lines and NTP, and lists on NX-OS, EOS and Junos filters.
+- **RADIUS and TACACS+ servers**, with their state on NX-OS.
+- **GLBP, StackWise Virtual and a Junos switch's chassis** read properly.
+- **Cables where neighbour protocols are off or partial:** port IDs are
+  looked up on the far device, spanning tree, LACP partners, FortiGate HA
+  heartbeats and forwarding tables draw them, and links can come from
+  interface descriptions or be entered by hand. Most of these readers are
+  built from vendor documentation and say so until a capture replaces them.
+
+**Changed: the canvas is faster**
+- **Dragging redraws only the flow**, pressing and releasing are cheap, and
+  zoom and pan cost only the transform. Every link draws its labels into one
+  shared layer.
+- **A folded site no longer fills the history.** Sizes measured for a
+  folded box were written into the project dozens of times a second, and a
+  section dragged around it took 11 undo steps.
+- **Visio export writes a complete package.** Devices are masters of their
+  own type, connectors are glued to connection points and follow when a
+  device moves, and what you see on screen is what is sent.
+- **React Flow's credit** is shown on the canvas, and its link opens outside
+  the app.
+
+**Changed: the assistant's tools are held to the read list**
+- **A change's verify commands** are held to the platform's read list, with
+  aliases checked and ping and traceroute accepted only in the form
+  Corelens writes.
+- **Commands are sent only as printable ASCII, one at a time.** A `;` is
+  refused.
+
+**Fixed**
+- **Debug log on, crawling a device without CDP.** A Junos, Aruba CX,
+  Cumulus or similar device made the app panic when the debug log was on.
+- **A timer's read-back only reads.** When a confirm timer ran out, Corelens
+  could roll back or commit on its own. It now only reads the timer, and
+  Keep and Roll back act only on Corelens's own timer.
+- **A device waiting on its confirm timer takes no other change or save**,
+  and a save writes only what its proposal showed.
+- **A change is made only on a platform Corelens has a procedure for.** IOS
+  XR and small-business Cisco switches were taken for IOS.
+- **A change is pushed only after the copy kept before it exists.** A full
+  flash or a refused checkpoint stops the push.
+- **A configuration that cannot be read is not taken as unchanged**, and
+  secrets in a diff preview are masked.
+- **A confirm is never sent when its records failed to write**, and a project
+  cannot be deleted while its change is in flight.
+- **Junos replies** are readable again past the closing banner; LLDP and
+  interface fields have their columns; a CDP neighbour's software version is
+  no longer stored as its port.
+- **LLDP no longer fills the routing-neighbour table**, and the two firewalls
+  of an HA pair are two devices.
+
 ## 2.22.16 — 2026-12-02
 
 Telnet to a device in the terminal panel, backups and show commands over

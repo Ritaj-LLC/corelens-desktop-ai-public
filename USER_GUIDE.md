@@ -1,0 +1,2924 @@
+# User guide
+
+## What Corelens needs
+
+- **Windows:** Windows 10 or 11, 64-bit. The window is drawn by Microsoft's
+  WebView2 runtime, which comes with Windows 11 and current Windows 10. If a
+  machine does not have it, the installer downloads Microsoft's small
+  WebView2 setup program from `go.microsoft.com` and runs it, so that one
+  install needs a way out to the internet. On a machine with no way out
+  and no WebView2, install Microsoft's WebView2 Runtime first. The
+  installer is for the whole machine and asks for an administrator's
+  approval.
+- **Mac:** macOS 11 (Big Sur) or later, with Safari 16.4 or later. The
+  same app runs on Apple Silicon and Intel Macs.
+- **The collector.** Discover's default engine, the Corelens collector,
+  runs on a private copy of Python that comes inside the installer, for as
+  long as the collector needs it. You do not install Python. It is used
+  only by Corelens, is not put on the system's path, and is removed with
+  Corelens. On an Intel Mac the collector cannot run; choose the Classic
+  crawler, which needs no Python.
+- **Your network.** Corelens reaches devices from this computer, over its
+  own connection (your VPN, if you use one). What this computer cannot
+  reach, Corelens cannot either. On a Mac, allow Corelens to use the local
+  network when macOS asks; refusing stops discovery and checks of devices
+  on your local network.
+- **AI is optional.** Everything else works without it. To use the chat you
+  need an account with Anthropic, OpenAI (or a compatible server) or
+  Snowflake, or Ollama on this computer with a model that can call tools.
+
+There is no account to make. Without a licence file Corelens runs as a
+14-day trial (see *The licence*).
+
+## Quick start
+
+1. **Open a sample.** On the start screen, pick one of the samples. Its
+   checks point at documentation addresses and at this computer, so one
+   device comes up healthy and the rest go down. Press **Start checks** in
+   the top bar to watch that happen, then stop it.
+2. **Map a real network.** Back on the start screen, under
+   **Map a network**, type the address of one switch or router this
+   computer can reach and press **Start discovery**. A project is made and **Discover**
+   opens with that address filled in.
+3. **Give it a login.** Type the SSH user and password for this run, or
+   save them under the project's **Settings**, in **Saved logins**. The
+   first time, Corelens asks for a passphrase to make the encrypted vault
+   (**Create vault**). A saved login belongs to the project it was saved in.
+4. **Discover.** Choose how many hops to follow and the subnets to stay
+   inside, then start the run. Devices fill a table as they answer. Review
+   what was found, then draw it.
+5. **Watch it.** Give the devices and links you care about a probe, press
+   **Start checks**, and the diagram shows what answers and what does not.
+
+Each step is described in full below. **Help** opens this guide inside
+Corelens, and **Search the guide** finds a word anywhere in it.
+
+## Create a project
+
+The first time Corelens opens there are three ways in:
+
+- **Map a network.** Type the address or name of one switch or router and
+  choose **Start discovery**. A project is made for it — named after that
+  address's /24 and the date, which you can change — and it opens on
+  **Discover** with the address already in the seeds, ready for a login
+  and a run. (It needs the installed app; a browser cannot reach devices.)
+- **Create a blank project.** Fill in the name, and — because these end up
+  in the exported report — the customer, site, change ticket and engineer.
+  You can edit all of it later: click empty canvas and the inspector shows
+  project fields.
+- **Import a project** someone exported.
+
+Once you have projects of your own the screen lists them instead, with
+**Create project** and **Import project** above the list.
+
+To see the app working immediately, pick one of the four samples — each card
+shows the network it draws. They use documentation address ranges plus
+loopback, so one node comes up healthy and the rest go down. That is the
+point: you get both states without touching a live network. With projects of
+your own the samples are a row of names beside the list.
+
+## Workspaces
+
+A workspace holds one customer's projects. Every project is in exactly one
+workspace, and what belongs to that customer stays with its workspace: the
+logins its projects share, its own local-only switch, whether assistants
+connected through the AI bridge may use its projects, and its documents
+folder.
+
+**Unassigned.** Until you put a project somewhere it is in Unassigned, which
+is no customer's. It always exists, cannot be renamed or deleted, and
+cannot keep logins for every project in it. A new project goes there when
+no workspace is chosen, and a project whose workspace has gone lands there.
+
+**Making one.** On the project screen, **New workspace** under
+**Workspaces** asks for a **Workspace name** and offers the tick
+**Local only: the chat in its projects asks only a model on this computer**;
+**Create workspace** makes it. The welcome's last step offers to make the
+first one in the same way. A name is at most 80 characters, and no two
+workspaces may have the same name, ignoring case and the spaces around it.
+A new workspace lets no assistant in until you allow it. When you create a
+project, or start one with **Map a network**, **Workspace** says which one it
+goes in. It starts at Unassigned, or, for a new project, at the workspace
+the list is narrowed to; **New workspace…** makes one there.
+
+**Finding your way.** Once there is more than Unassigned, the list is
+grouped by workspace, and the rail lists **All workspaces** and each
+workspace with how many projects it holds; pick one to narrow the list to
+it.
+
+**Renaming one.** **Rename** beside a workspace's name in the list. The
+same rules for a name apply.
+
+**Moving a project.** **Move to workspace…** on a project's card. Before it
+moves, Corelens says what it leaves behind and what the workspace it joins
+allows: the logins kept for every project of the old workspace can no
+longer be used in it, those of the new one can, and whether the new one is
+local only and lets assistants in. Its diagram, runs and history go with it,
+and so do the logins kept for that project alone. **Keep it where it is**
+leaves it.
+
+**Deleting one.** **Delete workspace** deletes every project in it for good,
+with their diagrams, runs, captures and history on this computer, and the
+workspace's own settings, the logins kept for every project of it, the key
+they were sealed with and the log of where they were used. You type the
+workspace's name to confirm. It is refused while a configuration change in
+one of its projects is waiting for a decision, under way or waiting on a
+device's confirm timer. Each project's records in the ledger stay, numbered
+and hash-chained, with their content erased, and the application's chain
+records each deletion; **Save the workspace’s ledger** in the same dialog
+saves them first, content included. Deleting a workspace does not reach
+copies of its projects in the company's shared folder, the backup and
+export folders its projects wrote to, or vault and ledger exports saved
+earlier.
+
+**Its switches.** A workspace has two switches of its own, which hold for
+every project in it. Open one of its projects and go to **Settings** →
+**AI in this project**, where the part headed with the workspace's name
+shows **Local only for this workspace: questions go only to Ollama on this computer**
+and **Let assistants use Corelens in this workspace**. The same two
+switches for every workspace are listed on the start screen under
+**Settings** → **AI** → **Each workspace**. Each combines with this
+computer's switch so that the stricter holds:
+
+- Local only is on in a workspace where its own switch or this computer's
+  is on. While this computer's is on, it holds in every workspace and the
+  workspaces' switches are held until it is turned off.
+- An assistant can use a project only where its workspace lets assistants
+  in, the AI bridge itself is on, and local only is off for that workspace.
+  Where the workspace keeps assistants out, or no project is open, only
+  the status call is answered; every other call is refused, saying why,
+  and written down. While local only holds, the AI bridge stops
+  listening, and any call that still reaches it, the status call too, is
+  refused and written down; with the bridge off nothing answers at all.
+- The documents folder has no setting for the whole computer: each
+  workspace has its own, chosen under the project's **Settings** →
+  **AI in this project**, and only that workspace's projects search it (see
+  *Your documents and runbooks*).
+
+Workspaces that existed before assistants were asked about per workspace
+kept letting them in, as every project did. A notice on the start screen
+under **Settings** → **AI** names them, with **Keep assistants out** beside
+each, until **Got it** puts it away.
+
+**In an export, a package and the shared folder.** A `.corelens` package,
+a folder export and the shared folder's copy carry the name of the
+project's workspace and two switches: whether local only held there (from
+the workspace's switch or that computer's) and whether assistants could use
+it. Nothing else of the workspace goes with it. A project brought in joins
+a workspace only when you choose one, and joining never makes it less
+private: the stricter of the two wins. *Move a project to another machine*
+and *Share projects through a company folder* say how.
+
+### Logins a whole workspace shares
+
+A login can be kept for one project or for every project of the project's
+workspace. In an open project, under **Settings** → **Saved logins**, a new
+login's **Kept for** is **This project** or *Every project of* the
+workspace's name. Kept for the workspace, every project of it, now and
+later, can use the login and none of another workspace can; it is listed
+inside those projects only, never on the start screen. Unassigned is no
+customer, so a login saved in one of its projects is kept for that project
+alone. Saving a workspace's login
+again for this project alone takes it out of the workspace: the other
+projects lose it.
+
+**A vault per workspace.** There is one vault and one passphrase. Within
+it, each workspace's logins are sealed with a key of the workspace's own,
+made the first time one of its logins is saved and kept sealed by the
+vault's key. Logins a workspace kept before this are sealed again under its
+key at the next unlock. Deleting the workspace deletes its logins and that
+key, and the rows are overwritten in the database rather than only marked
+free. Earlier exports of the whole vault or of a project still hold those
+logins, under the vault's passphrase.
+
+**Moving them as a file.** *Export the logins of* the workspace writes only
+the logins that workspace keeps for all its projects, sealed under a
+passphrase you type for the file, after asking for the vault's passphrase
+again. *Import logins into* a workspace makes each login in such a file one
+of every project of that workspace.
+
+**The workspace's use log.** **Where they were used**, under the saved
+logins, has **Show the log of**: **This project** or the workspace. The
+workspace's log lists every use of a login it shares, from each of its
+projects, and uses made while no project of it was open; a project's own
+logins are not in it. A line says which login (by its name), what it was
+used for, on which device, when it was last used and how many times; uses
+for the same thing on the same device within an hour are one line. It never
+holds a password, community or key. It is kept on this computer, up to
+20,000 lines for each project, plus 20,000 for each workspace of uses made
+while none of its projects was open, so a workspace's log can hold more
+than 20,000 lines in all; **Clear the log**,
+**Export CSV…** and **Export JSON…** apply to the log shown. A project moved
+to another workspace takes its lines with it. Deleting the workspace erases
+every line of its logins' uses, from whichever project they were used in.
+
+## Draw
+
+Drag anything from the left palette on to the canvas. Drop it, then click it and
+rename it in the inspector.
+
+The shapes are Corelens's own and describe what a device *is* — router, L3 or L2
+switch, firewall, load balancer, WAF, patch panel, PDU, UPS and so on — not whose
+it is. Type the vendor and model into the inspector; the shape stays the same.
+
+A dropped device brings generic defaults for its class: a number of ports and how
+they are named (`{n}` is the port number), its height in rack units, and an empty
+**Management** address to fill in. Change any of them in the inspector. When you
+label a link's ports, the port names of the device at each end are offered as
+you type.
+
+Devices are drawn as outlines. Right-click the canvas and choose **Draw devices
+as solid tiles** to draw the page's devices filled with their colour instead, the
+glyph in whichever ink reads on it; a device's own **Glyph** setting in the
+inspector overrides the page either way. Exports match.
+
+**Logical boundaries** — VLAN, subnet, security zone, VRF, BGP AS and OSPF area —
+are sections that know what kind of area they are. Drop one, give it its
+identifier in the inspector (a VLAN ID, a prefix, a zone or VRF name, an AS
+number, an area), and it shows a chip such as `VLAN 20` or `AS 64500` with a dash
+pattern of its own. A device inside it moves with it, as with any section. An
+identifier that cannot be right — VLAN 5000, a prefix without its length — is
+underlined and the inspector says why.
+
+- **Resize** — select an object and drag a corner handle.
+- **Connect** — hover a node, drag from one of the four dots on its ring to
+  another node, and let go anywhere on it.
+- **Multi-select** — drag on empty canvas, or Shift-click.
+- **Lasso** — hold `Alt` and drag a freehand outline on empty canvas; what it goes
+  round (by its middle) is selected. `Alt+Shift` adds to the selection.
+- **Several links at once** — a box or a lasso also selects every link it is
+  drawn across, whether or not a device is in it; the links light up while
+  you draw. `Ctrl`-click adds a link to the selection or takes it away.
+  `Delete` removes them together (one undo brings them back), a right-click
+  on one of them offers **Delete N selected links**, and the details panel
+  sets cable, path, line style and width for all of them. A link shows the
+  handles it is reshaped by only when it is selected alone.
+- **Grid snap** — the magnet button in the strip above the canvas (or
+  `Ctrl+Shift+G`) makes a dragged object land on the grid, unless it is lining up
+  with a neighbour: the alignment guides always win. Holding `Alt` while dragging
+  does the opposite of the setting for that drag. Saved with the project; off to
+  begin with.
+- **Stacking** — `Ctrl+]` / `Ctrl+[` bring forward or send backward a step,
+  `Ctrl+Shift+]` / `Ctrl+Shift+[` to the front or back; also on the right-click
+  menu. A selection moves as a block. A filled box at the back is under the
+  links as well as the devices; names and port labels that land on it are
+  written in ink chosen for its fill.
+- **Box around the selection** — on the right-click menu of a device or a
+  selection: draws a rounded box sized to fit, with room for the names, and
+  puts it behind everything. One undo takes it away.
+- **Pan** — middle-drag or right-drag, or hold Space and drag. **Zoom** — the
+  wheel zooms to the cursor and Shift+wheel scrolls; pinch on a trackpad.
+  Settings ▸ Display can make the wheel scroll like a document instead, with
+  Ctrl+wheel zooming. `Ctrl+=` and `Ctrl+−` zoom, `Ctrl+0` is actual size.
+  The canvas toolbar shows the zoom as a number; click it for 25, 50, 100,
+  200 and 400 %, Fit view and Actual size.
+- **Grid** — on the canvas toolbar: lines, dots or none. The gap doubles or
+  halves as you zoom so the grid stays readable on screen, with a heavier
+  line every fifth, and grid snap lands on the grid you see. **Page grows
+  with content** is on by default: put something past the edge and the sheet
+  grows to hold it. Turn it off and the sheet stays the size it is; **Fit
+  page to content** is then the way to change it.
+- **Page** — the sheet as paper: A4, A3, Letter or Tabloid, landscape or
+  portrait, which fixes the sheet to that size; **fits the diagram** lets it
+  grow again. **Show the print margin** draws the 10 mm line a printer keeps
+  clear. **Rulers** along the top and left count from the page's corner in
+  millimetres or inches, at whatever the zoom is. A unit on the canvas is
+  1/144 inch, and under Export ▸ **Print / save as PDF** the **Print scale**
+  can be 1:1, so an A4 page prints as A4.
+- **Right-click** anything for its menu.
+
+Shortcuts: `Ctrl+S` save, `Ctrl+Z` undo, `Ctrl+Y` redo, `Ctrl+D` duplicate,
+`Delete` remove, `F` fit view, `Shift+F` zoom to the selection, `Ctrl+F` find a
+device, `?` every shortcut.
+
+**Zoomed far out on a large diagram** (below 40%, on a page of 500 or more
+objects), device names, status lines and badges, connection handles and link
+labels are not drawn: they are too small to read, and leaving
+them out keeps a large diagram moving. Devices can still be dragged; zoom in to
+connect, read or click a link.
+
+**Undo** goes back two hundred steps, and the steps are still there after you
+close and reopen the project — unless the project was changed somewhere else in
+between. They are kept on this computer only, never in the project file or an
+export.
+
+**Text boxes.** Double-click empty canvas to write text there. A text box (or a
+callout) keeps its line breaks: `Shift+Enter` starts a new line, `Enter` finishes.
+
+**Label text.** Open **Name text** under a device's name, or **Label text** and
+**Port label text** under a link's labels, to set bold, italic, size, colour and background; a device's
+name can also be aligned left, centre or right. Exports match the canvas.
+
+**Automatic layouts.** **Arrange by layer** — the button beside Fit, also on
+the Arrange menu and the canvas's right-click menu — tiers devices by what they
+are, the way out at the top and access at the bottom, with a fan of more than
+twelve hosts wrapped into two rows under its switch. A device you move by hand
+after that is pinned: the next Arrange by layer leaves it where you put it and
+gathers what hangs off it underneath; **Unpin moved devices** on the Arrange
+menu releases them. **Lay out radially**, on the Arrange menu, puts the device
+fewest links from everything — usually the core — in the middle with the rest
+in rings. Right-click the canvas for **Lay out as a mesh**, which lets links
+pull and devices push, and **Lay out on a grid**, which puts each device's
+hosts in a block under it, for an MDF or IDF drawing. **Layered (ELK)**, on
+the Arrange menu and the canvas's right-click menu, keeps the same tiers but
+lets the Eclipse Layout Kernel order each tier so that fewer links cross: it
+suits a meshed estate, dual-homed access switches and core and distribution
+pairs, better than Arrange by layer's tree. Its result is counted against
+what Arrange by layer would make of the same devices; where ELK's own order
+crosses more links, it is run again keeping Arrange by layer's order in each
+tier, and the status line says so. Drawn sections, and devices that
+name two or more sites, are kept together as boxes. It works in the
+background: the status line says so while it runs, **Stop layout** beside the
+Arrange menu ends it with nothing moved, and it stops by itself after a
+minute. It takes up to 5,000 devices at once; select part of a larger page.
+A locked device, or a locked section with all it holds, stays exactly where
+it is and the rest is placed around it; a section is moved whole and never
+comes to overlap another. With two or more devices selected, only the
+selection is laid out, clear of everything else on the page; a section that
+also holds devices outside the selection keeps its size and place, and if
+the arrangement would take a device out of its section, or into another,
+nothing is moved and the status line says so. One undo puts everything
+back.
+
+**Saved views.** Right-click the canvas and choose **Save this view** to remember
+where you are and how far in, as *View 1*, *View 2* and so on for that page.
+`Alt+1` to `Alt+9` go back to them, as does the canvas menu, which can also forget
+one.
+
+**Presenting.** `F5` (or **Present** in the canvas menu) hides the toolbar, panels
+and page tabs and shows the diagram alone, full screen where the window allows.
+The arrow keys and `Page Up`/`Page Down` move between pages, `F` fits the page,
+and `Esc` comes back. Nothing can be edited while presenting.
+
+**Templates.** **Create project** → **Start from** begins with a drawing instead
+of a blank page: a branch office, a spine-leaf fabric, a three-tier campus, a DMZ,
+SD-WAN, MPLS L3VPN, a wireless survey or two racks. Names and addresses are
+placeholders from the documentation ranges, and nothing is monitored until you
+add checks.
+
+**Racks.** **Racks** on the rail draws the project's
+racks U by U on a ground of their own: posts with their mounting holes, the U
+numbers down both rails with every fifth marked, a base. Give devices a rack
+name in the inspector (**Rack / room**) and click **Build racks from devices**,
+or **Add rack** and drag devices in from the list. A box always lands on a
+whole U; a spot something else holds is refused and the message says what is
+there. Click a box to move it a U at a time with `↑`/`↓`, mount it on the rear,
+make it half depth (a patch panel, so something else can use the same U on the
+other face), set its **airflow**, its watts and kilograms, or take it out.
+**Front**, **Rear** and **Side** switch views; a full-depth box shows hatched
+from behind. Whatever you add or drop lands on the face you are looking at.
+A zero-U item — a vertical PDU — is a bar down a post on that face, its
+name along it and a socket for each outlet, which is where its cords land.
+It stands down the right post unless you move it: choose it and press
+**Move to the left post** (or back to the right).
+Click a box to choose it: it gets a grip to take it by and a bar along its
+bottom edge — drag that to make it taller or shorter by whole U, the top
+staying put; a span another box holds is refused and says why. (Its
+**Rack units** field in the inspector sets the same thing by number.)
+**Side** is the rack in profile: each box a bar as deep as it is, from the
+rail it is mounted on — its depth in millimetres where you have typed one on
+the chosen bar, otherwise most of the rack for full depth and well under half
+for half depth, marked ½ — against the rack's own depth and width, set under
+**Where** and shown under its name. Zoom with **Ctrl+wheel** or **−**, **+**,
+**Fit** and the percentage, which puts it back to 100 %. **Export … as SVG**
+or **as PNG** saves the elevations with a title block — project, racks,
+place, the scale, the date and the revision — and **as DXF** writes them
+for any CAD program: R12 in millimetres, on layers named RACK, U, ITEMS,
+LABELS, CABLES and TITLE so the receiver can switch each off. Nothing on
+the diagram moves.
+
+Under **Where** a rack also says whether its U are numbered from the
+bottom (the default) or from the top — the rails and the chosen bar count
+the same way — whether it is two-post, four-post or an enclosed cabinet,
+which is how it is drawn, and its revision, which the exports carry. The
+line under its name gives its height in millimetres from its U count,
+its width, its depth and its form; the side view's right rail is a ruler
+in millimetres; and a scale bar at the foot of the stage says what five U
+measure.
+
+**Shift-click** chooses more than one box; the bar then says how many,
+and **Close the gaps** packs them under the highest with no U between,
+**Take out** takes them all out. The **arrow keys** move everything
+chosen together, one U at a time, and **Delete** takes it out — one undo
+puts all of it back. **Find in racks**, in the bar, looks for a name
+across every rack, chooses the box, scrolls to it and says where it is;
+Enter again goes to the next match. Under **Where**, **Copy layout** and
+**Paste layout** carry a rack's patch panels, PDUs, shelves and the rest
+into another rack, each at its own U where that is free; Ctrl+C and
+Ctrl+V on the stage do the same for the rack that is the target.
+
+A cable leaves its port, runs along the gap by its own box out of the
+rack, down a bundle beside the frame with a lane per cable, and back in to
+the other port. Select a link, or choose a box, and its cables glow while
+the rest fade; click a port on a faceplate to select what is plugged into
+it. A selected cable gets a bar naming its ends, with swatches: pick one
+to give the link a colour of its own, on the diagram too, or × to go back
+to its cable type's colour. Removing a rack with its × asks first.
+
+A link to a device that is in no rack is not drawn on the elevation: the
+box carries a count of its links out, which names each on hover, and the
+rack lists them underneath. A link to a device in another rack ends in a
+short stub naming that rack.
+
+**Floor** is the room from above: each rack a footprint on a metre grid,
+its heavy edge the front, standing where its row and position say — rows an
+aisle apart, facing each other across it — until you drag it somewhere,
+which it then keeps (**Back to its row** forgets the spot). **Turn** rotates
+a rack a quarter; **Number as they stand** reads rows and positions back
+off the floor. The air in front of and behind each rack is shaded cold,
+hot or mixed from what its boxes do. Double-click a footprint for its
+elevation; **Export floor as SVG** saves the plan.
+
+Under the totals a rack says what someone who has built a few would notice:
+that it is top-heavy, that open U between front-to-back boxes want
+blanking, that a PDU is over its outlets or its rating, that a box has
+both supplies on one PDU, that a stack's members are not next to each
+other, or that a cable's typed length is short for the run between its
+two ports. A red line is a warning and an amber one a note; clicking
+either chooses the box it is about.
+
+**⧉** on a rack's header duplicates it — size, place, limits and furniture
+— beside it, under the next free name. **Print** on the racks bar prints
+the racks as shown, one rack per page.
+
+Each box is drawn as what it is: the class glyph and colour the palette uses,
+a status light that follows validation, its name, and a fascia of its kind —
+port blocks of eight with the uplinks apart on a switch, a few ports and
+LEDs on a router or firewall, drive bays on a server, a grid of drives on
+storage, outlets on a PDU, jacks in sixes on a patch panel, cassettes on a
+fibre enclosure, a battery on a UPS, fingers on a cable manager, ribs on a
+blank; fans and power supplies from the rear — an airflow arrow, into the
+face it breathes from and out of the other, and, in a stack, its member
+number. The swatches on the chosen bar give any box a colour of its own;
+× takes it back to the class colour.
+
+**What a rack holds that is not on the diagram.** Under **Add to a rack**,
+click a patch panel, fibre enclosure, PDU (horizontal, or vertical zero-U),
+UPS, shelf, blanking panel, cable manager, KVM, console server, monitor
+drawer, a server or storage that is not drawn, or **Reserved space**, and it
+lands in the rack named above the list at the first free U from the top — or
+drag it onto a rack at the U you want. These live in the rack, not on the
+diagram, and keep the same rules as devices. Click one to rename it, change
+its height, mount it rear or half depth, or remove it. A **reservation** is
+hatched, says what it is for, takes its U so nothing else is dropped there,
+and is counted apart.
+
+**Templates.** Under **Templates**, a generic set — switches by port count,
+routers, firewalls, a wireless controller, a load balancer, servers in 1U,
+2U and 4U, storage, a blade chassis, patch panels, a fibre enclosure, UPSs,
+PDUs, a KVM, a console server — each with its U, depth, ports, supplies,
+watts, kilograms and airflow. **Apply to** the selected device sets those
+on it; **Add to** the rack puts a box of that template in the rack as
+furniture. **Import a NetBox device type…** reads one YAML file from the
+NetBox devicetype-library (CC0) for the same fields; nothing of that
+library ships with Corelens, and what you import stays in your project.
+
+**Where a rack stands.** **Where** on a rack opens its building, floor, room,
+row and position, and its power and weight limits. Racks are grouped under
+building › floor › room, in row and position order, and the filter in the bar
+narrows to one place or one rack.
+
+**Stacks.** **New stack** under **Stacks** names a stack, picks its technology
+— Cisco StackWise-480, -160 or FlexStack-Plus, StackWise Virtual, VSS, Meraki
+stacking; Aruba VSF, Backplane Stacking, CX VSF, VSX; Juniper Virtual Chassis;
+HPE IRF; Huawei iStack; Extreme SummitStack; Dell VLT; Arista, NVIDIA and
+FortiSwitch MLAG — and its members in order. The preset knows the ports each
+member has and where they are, how many members it takes, whether it is a
+ring, a chain or a pair, and what the roles are called, and the elevation
+draws the cables down the side of the rack the way the vendor's guide does:
+in a ring, each member's second port goes to the next member's first, and the
+last closes back to the first; a pair draws its inter-switch links and its
+keepalive dashed. Cables are drawn on the face the ports are on — the rear
+for StackWise, the front for VSF — and a member in another rack gets a dashed
+stub saying where. Every preset is built from the vendor's published guide
+and says so until a stack on real hardware has been checked against it.
+
+**Cables.** The diagram's links are the rack's patch cables: every link
+between two boxes in a rack is drawn on the front from the port its label
+names on one faceplate to the port on the other — blue for copper, yellow
+for single-mode fibre, aqua for multimode — dashed while the link is down.
+A link to a box in another rack ends in a stub that says which rack and U.
+Point at a cable to read both ends; click it to select the link. The
+**Cables** switch hides them. Nothing is typed twice: the link's port
+labels are what the rack reads.
+
+**Power.** Select a box and choose which PDU and outlet feed **Supply A**
+and **Supply B**; a PDU says how many outlets it has. The rear draws each
+cord, red for A and blue for B, and under the rack each PDU's line says
+outlets used and watts drawn against its rating, in red when it is over or
+when a box has both its supplies on one PDU.
+
+**The rack's line.** Under each rack: U used, free and reserved; watts and
+kilograms summed from what the boxes declare, against the rack's limits, in
+red when over, with the heat in BTU/h; and the airflow count, flagged
+**mixed** when boxes in one rack breathe opposite ways.
+
+**Cable schedule.** Set a link's **Cable** and **Cable length** in the inspector.
+**Export → Cable schedule as CSV** lists every cable — both ends' devices and
+ports, type, length and label — and the validation report includes it.
+
+**Views.** The **Views** section of the palette lists the ways this page is drawn
+— a new project starts with *Physical*, *Logical*, *Overlay* and *Annotations*.
+Put an object on one from the inspector's **Appears on**; an object on none is on
+all of them. Per view: ◉ shows or hides it, 🔒 locks it so nothing on it can be
+moved or edited, and ⎙ chooses whether it goes into exports and printing — turn
+it off for working notes that should stay on screen but not leave the machine
+with the diagram.
+
+**Copy and paste.** `Ctrl+C` and `Ctrl+V` copy the selection and paste it a
+little down and to the right. `Ctrl+Shift+V` (**Paste in place** in the canvas
+menu) pastes it exactly where it was copied from — on another page too, to put
+the same block in the same place there.
+
+**Pages.** Each tab along the bottom is a separate drawing. `Ctrl+Page Down` and
+`Ctrl+Page Up` step through them. Click a tab to open its page and drag it
+to move it. Double-click a tab, or press `F2` on it, to rename the page:
+type the name, spaces and all, and press `Enter` (or click anywhere else) to
+keep it, `Esc` to leave it as it was. Right-click a tab for **Rename**,
+**Duplicate**, **Move left**, **Move right** and **Delete**; with the
+keyboard on a tab, the arrow keys go from tab to tab and `Alt` with an arrow
+moves the page. Renaming, moving and deleting a page are each one undo. The **☰** button at the start of the tabs lists
+every page with a small sketch of what is on it: click a page or use the arrow
+keys to open it, double-click or press `F2` to rename it, and drag it or press
+`Alt+↑`/`Alt+↓` to move it.
+
+With many pages the tabs do not shrink to nothing. The open page's tab shows
+its whole name; the others keep the start of theirs, and each says its whole
+name when you point at it. When they no longer fit, the strip moves instead:
+turn the mouse wheel over it, and the tab of a page you open from anywhere
+else is brought into view.
+
+**Minimap by health.** **Colour the minimap by health** in the canvas menu colours
+each device in the minimap by its status; a device that is down is also outlined
+dashed and a warning one outlined solid, so the colour is not the only cue.
+
+**The window.** A rail down the left names the modes in two blocks. First
+the ones that keep the diagram: **Diagram**, then **Discover**, **Monitor**,
+**Paths**, **Backups** and **Terminal**, which open the matching tab of the
+panel beside it. After a rule, the screens that take its place:
+**Addresses**, **Racks** and **Inventory**; **Settings** is at the foot.
+Every screen has the same frame — *Diagram › the screen's name* along the
+top, its tabs beside that — and **Esc**, or **Diagram** in that line, goes
+back to the drawing. The top bar is one row about
+the project: its name, customer and site, its saved state with Save, Undo
+and Redo beside it, the health strip in the centre — four dots with their
+counts, dim at zero — and **Start checks**, which becomes a running pill
+with **Stop** while checks run; then search (Ctrl+K), **Export**, help, the
+**⋯** menu (About, Close project) and the clock on the right, in the format
+chosen under **Settings ▸ Display ▸ Times**; a click copies it. What acts on
+the drawing is one strip of icon buttons along the top of the canvas: fit
+and zoom; the grid and page menus, snap and the ground; the type filter,
+pen and eraser with their inks; Arrange, Filter and the overview. A button
+that is on is filled; hovering any of them names it.
+
+**The dock.** The panel under the canvas keeps every tab it had, in four
+groups: **Monitor** (Monitored objects, Event timeline, with their counts),
+**Discover** (Discover devices, Ping sweep), **Paths** (Path-Trace,
+Path check, Tracert, Where is) and **Ops** (Backups, SSH). The group the rail
+has chosen comes first and in full; the rest follow a rule, smaller, and are
+still one click away. The arrow keys walk every tab. The lists have a head
+of their own with the filter, **All · Problems · Down** and a count; when
+anything is down a strip at the top of the dock says so and leads to it.
+Drag the grip along the dock's top edge to resize it (double-click for a
+third or six tenths of the window); the maximise button gives it the
+canvas's room until restored. Along its bottom runs the status line: what
+is selected, with its address and link count, and every job that is
+running — a crawl, a backup, a sweep — with its progress and a **Cancel**.
+**Pop out** sends the dock down the right of the window, the full
+height, for a wide table; the canvas gives way and the palette and
+inspector fold with their own handles. **Dock below** puts it back, and
+either choice is remembered on this machine, kept for each tab: discovering
+devices and the terminal open down the right on their own — Discover at a
+narrow column, the terminal at half the window, or narrow while it has no
+session open — while the monitored
+objects, the paths and the backups stay along the bottom where their wide
+tables want the room. Moving one with **Dock to the right** or **Dock
+below** is remembered for that tab alone. **Hide** folds the dock to one
+row that keeps the counts and the strip.
+
+The diagram always keeps room beside a dock down the right. In a smaller
+window the dock narrows first, then the shape list folds to its handle,
+then the inspector while nothing is selected; if the diagram still has no
+room, the dock sits below until the window is wide enough again. None of
+this changes what you chose: a panel you fold by hand stays folded, and one
+you bring back with its handle stays.
+
+**Open in its own window** — the window button beside it — moves the whole
+dock into a second window, which you can put on another screen: the
+monitored objects, the backups, the terminal and its open sessions go with
+it, and the diagram keeps the whole of the main window. It is the same
+dock, not a copy — a row chosen there selects the device on the diagram, a
+session typed into there is the same session — and asking for a panel from
+the main window brings that window forward. The same button there, or
+closing that window, puts the dock back. Closing the main window closes
+both. It is not remembered between runs: the dock starts in the main
+window each time.
+
+**Paths.** Path-Trace, Path check, Tracert and Where is answer one
+question, so it is asked once: the destination, the application, its
+protocol and port, and the VRF typed on any of them are there on the
+others. Where to start from stays with each tool, because each chooses it
+from a different list — a crawl's devices, this machine or a device, the
+drawn diagram. Beside **Run Path-Trace** sit **Measure**, which takes the
+same destination to Tracert, and **Where is**, which asks the crawl where
+it last saw that address. Each hop of a trace says which table answered:
+the **forwarding table** (what the device really forwards by, where one was
+collected), its **routing table**, or a **policy**.
+
+**The project screen.** Folders run down the left — All projects, each
+top-level folder with its count, Archived. Projects are cards in the
+middle, under a search box that narrows them by name, customer, site or
+ticket; a card carries a health line — healthy, warning and down, devices
+and pages — as of the last time the project was saved on this machine, so
+a project never saved here has none. The samples are on the right. The
+crumbs, drag-and-drop between folders, rename and delete are as before.
+
+**The inspector.** With nothing selected it is the **Diagram**: the four
+counts, the last check, what is drawn and on how many pages, the views in
+force, the filter if one is on, and three verbs — start or stop checks,
+discover more, back up devices. The check timing is one sentence that opens
+into its two numbers, and the project's own details (customer, site,
+ticket, engineer — they go on the report) are a fold that opens when they
+are empty. A device's inspector is titled with its name, its status as a
+dot and a word at the right, and its kind and address beneath; it opens on
+**Status**: its address,
+the last check and what it said, what it is plugged into and on which
+ports, who found it, its platform and serial, and the recent-status strip —
+read, not edited. **Identity** is the form: name, type, role, vendor,
+model, hostname, serial, what discovery proved, the login to use, colours,
+tags and which views it appears on. **Ports** has the port count and
+naming, what it connects to, and its neighbours with the port at each end.
+**Checks** has its addresses and probes. **Notes** has the notes, the link,
+the comments and the attachments. The tab you choose stays chosen as you
+move from device to device, and the arrow keys walk the tabs. Above them,
+one row of what you do with a device: **SSH** (a shell in the panel),
+**Backup** (the Backups tab with this device ticked), **Where is** (the
+crawl's last sighting of its address) and **Open as drawer**. Links, notes
+and the project keep the inspector they had.
+
+Autosave writes about two and a half seconds after you stop editing. The top bar
+says either *Unsaved changes* or *Saved* with a time.
+
+## Use your own stencils
+
+Corelens ships no vendor icons (see `docs/BRAND_AND_LICENSING.md`). To use artwork
+you have the right to use — a vendor pack, your team's own kit — put it in a
+folder of your own and point the icon library at it. SVG files load directly;
+Visio stencils and EMF files are converted where the converters are installed.
+
+**You are responsible for the licensing of anything you import.** Corelens does
+not ship, fetch or update vendor packs.
+
+To have each shape arrive as a proper device rather than a bare picture, put a
+`corelens-stencils.json` beside the files:
+
+```json
+{
+  "corelensStencils": 1,
+  "name": "Lab shapes",
+  "licence": "Drawn by the lab team; free to use internally",
+  "source": "optional: where the artwork came from",
+  "shapes": [
+    { "file": "edge-router.svg", "name": "Edge router", "category": "Routing",
+      "class": "router", "vendor": "Example Networks", "model": "ER-8",
+      "ports": 8, "portNaming": "ge-0/0/{n}", "rackUnits": 1 }
+  ]
+}
+```
+
+- `licence` is required: say under what terms the artwork is used.
+- `file` is a file name in the same folder — no paths.
+- `class` is one of Corelens's device classes — `router`, `l3-switch`,
+  `l2-switch`, `firewall`, `load-balancer`, `waf`, `server`, `vm-host`,
+  `storage`, `patch-panel`, `pdu`, `ups` and the rest of the palette. The device
+  takes that class's defaults, then the manifest's own values.
+- `portNaming` must contain `{n}`; `ports` is at most 1024, `rackUnits` at most 60.
+- Every field other than `file` is optional, and an unknown field is refused.
+
+A manifest with a mistake is refused as a whole and the icon library says why,
+naming the shape and the field; the shapes still load, undescribed.
+
+When a project uses imported stencils, the **Export** menu says how many devices
+use them and which licences they came with, and each saved diagram or package
+says so again. Tick **Vendor-safe export** to replace them with Corelens's
+built-in shape for each device's class in the diagram files and the project
+package — use it for anything shared outside your organisation. Vendor, model
+and every other field stay; only the artwork goes. Printing shows the canvas as
+it is.
+
+## Label a link
+
+Select a link. The inspector gives you three separate fields:
+
+- **Source port label** — the interface at the near end, e.g. `port3 / Po10`
+- **Centre label** — what the link is, e.g. `10 Gb LACP — VLANs 10,20,30`.
+  Enter starts another line; each line is written under the last, on the
+  canvas and in every export
+- **Target port label** — the interface at the far end, e.g. `Te1/0/48 / Po10`
+
+A port label sits beside the line near its own end, past the device's
+name when the link leaves down through it, and the two ends take opposite
+sides; a short link's centre label slides below the name above it. Drag any
+label along its link to put it where you want it. Two links' centre labels
+that would be written on one another are set one under the other, on the
+canvas and in exports; one you have dragged stays where you put it.
+
+A link meets a device on the **ring** round it — the circle you see when the
+device is selected, where its four connection dots sit. A link on its own
+takes the middle of the side facing the device at its other end; several
+links on one side share it out, side by side, in the order of where they are
+going, so no two start from the same point and none cross on the way out.
+Links between devices on different tiers leave by the top and bottom; devices
+in a row are joined by their sides. The device itself is still grabbed by its
+drawing.
+
+Give a device a port count and a naming pattern (**Ports** and **Port
+naming** in the inspector, or a device template) and its ports become
+connection points: a link whose port label names one of them meets the ring
+on the bearing of that port, along the edge facing the other device. Drag a
+link's end near such a
+device and its ports appear as ticks on the side you are on; the end snaps
+to the nearest, the ring names it, and letting go there anchors the link on
+that port and writes its name into the port label.
+
+Below that: path type, flow direction, width, notes and the health rule. The
+**Around devices** path type draws the link in horizontal and vertical runs that
+go round any device in the way, with rounded corners, on the canvas and in
+exports; if an end is walled in with no way through, it falls back to a step.
+**Auto — round everything, in lanes** does the same and also goes round notes,
+and when several links join the same two devices each takes its own lane, so
+a bundle of cables reads as one. Every step-style link runs in right angles
+only, and where several would run along the same line between two tiers each
+takes a track of its own. A step link you have bent by hand keeps its end runs
+square when its devices move. Make it the page's default with **Use as
+default** on any link, and **Re-route all links** on the page's right-click
+menu puts every link back on that default with no hand-drawn route, pinned
+end or moved label — one undo step.
+
+**Cable** says what the link is made of — copper, single-mode or multimode fibre,
+coax, wireless, a WAN link or a trunk. It shows as a short tag at the front of the
+link's centre label (`SMF · 10G uplink`), on the canvas and in exports, and does
+not change the line itself: the line's style is kept for status.
+
+Where two links cross, one hops over the other so you can tell which cable goes
+where — whatever path type either uses (smooth step, step, straight or bezier),
+on the canvas and in exports alike.
+
+Select a link and a handle appears at each end, on the ring. Drag one and the
+end slides round the ring under the pointer — easing onto the top, the sides
+and the diagonals when it is within a few degrees of one — and stays where
+you let go; double-click the handle to put that end back on automatic. Drag it
+onto a different device and it lands on that device's ring. A drawn shape or
+a card has **connection points** instead — a quarter, halfway and three
+quarters along each side, and its centre — and an end dragged near one snaps
+to it; away from the points, it slides freely along the edge.
+
+To move a link to a different device, select it and drag either end handle onto
+that device. The moved end's port label is cleared, because it named a port on
+the old device; the other end keeps its own. Undo puts it back.
+
+## Add addresses and probes
+
+Select a node. Under **Addresses**, add one row per address with a friendly
+label — `Management`, `Loopback0`, `WAN1`. Mark one primary.
+The label and the address keep room to be read; in a narrow panel their
+buttons go under them. Any text field in the app that is too short for what
+it holds says the whole value when you point at it.
+
+Under **Probes**, click **Add probe** and set:
+
+| Field | What it does |
+| --- | --- |
+| Type | ICMP ping, TCP port connect, DNS resolution, or manual |
+| Target | IPv4, IPv6 or a hostname. Internal single-label names are fine. |
+| Port | TCP only |
+| Interval | Seconds between checks. Default 5. |
+| Timeout | Milliseconds to wait. Default 1000. |
+| Warn above | RTT in milliseconds that turns a passing check amber. Default 100. |
+| Fail after | Consecutive failures before the object goes red. Default 3. |
+| Recover after | Consecutive successes needed to leave red. Default 1. |
+
+Press **Test now** to run that check once. It runs once and stops. It does not
+start monitoring.
+
+## Choose what each link means
+
+This is the part worth being deliberate about. Select a link and pick a health
+rule:
+
+| Rule | Use it when |
+| --- | --- |
+| Manual — no monitoring | The line is documentation, not a check |
+| Follow source node status | The near device is what you actually care about |
+| Follow target node status | The far device is |
+| Both endpoints must be healthy | You want the line red if either end drops |
+| Dedicated probe target | The link has its own address to test — a transit IP, a far-side loopback |
+| Follow a named probe on a node | A specific probe elsewhere is the real signal |
+
+The inspector shows the rule in plain language, and so does the tooltip when you
+hover a link.
+
+## Start and stop validation
+
+**Start checks** in the top bar begins checking every enabled probe in the
+open project. The button becomes a pill saying what is being checked and how
+often, with **Stop** as its other half, and the counts fill in.
+
+**Stop validation** ends it. So does closing the project, and so does closing
+the window. Nothing survives in the background.
+
+While a session runs, statuses are live. When it stops, everything returns to
+unknown — a status from a stopped session is not evidence.
+
+## Read the canvas
+
+A device's colour is what it is — routing blue, switching cyan, security
+orange, compute violet, services rose, storage and power sand, everything
+physical slate — and never changes with its health. Health is drawn beside
+the glyph:
+
+| State | Node | Link | Motion |
+| --- | --- | --- | --- |
+| Healthy | Small green dot at the bottom right; the time the answer took under the name | Green line | Green dots moving |
+| Warning `!` | Amber ring and an `!` badge; "Warning · 180 ms" under the name | Amber dotted line | Slower amber dots |
+| Down `✕` | Red ring and an `✕` badge; "Down" under the name | Red dashed line | Stopped, one static dot |
+| Not checked | Nothing: no mark and no word | Neutral grey line | None |
+| Disabled | The glyph at half strength | Dotted | None |
+| Maintenance | Small purple dot | Purple dashed | None |
+
+A warning or a failure has a pattern as well as a colour, so nothing depends
+on colour alone; a device nobody has checked carries no mark at all, because
+a question mark on every node is what teaches an eye to ignore the cross
+that matters.
+
+**What a link is** is drawn into its line, so it still reads when the labels
+are hidden: a **bundle** (a port-channel) is a double line, a **tunnel** is
+dashed, a **logical** layer-3 hop is dotted, and a **transit** circuit — a
+WAN cable — is heavier. Corelens works the kind out from what a crawl found
+or the cable type; **Kind** in the link's inspector sets it by hand, and
+a dashed, dotted or dash-dot **Line style** chosen on the link still wins.
+Orthogonal links turn with a small rounded corner.
+
+**Port names on a busy device.** A device with more than three links shows
+how many under its name (*5 links*) and keeps its port names until you
+select the link or the device, point at the link, or zoom in past 120 %.
+Port names that would land on each other slide apart along their own links.
+A link carries an arrow only where someone said which way it runs — its
+**Direction**, or a route the crawl read — and along a path traced with
+**Path-Trace**, pointing the way the packet goes.
+Turn on **Reduce motion** under **Settings ▸ Display** (the **Settings**
+button on the start screen) to stop all animation.
+
+Hover a link for the detail:
+
+```
+Health: Healthy
+Rule: Dedicated ICMP probe
+Target: 192.0.2.1
+Last result: Reply, 2 ms
+Last updated: 19:11:22
+```
+
+## What this proves, and what it does not
+
+Every check runs from the Windows machine Corelens is on. A green node means
+that machine reached that address with that method just now. It does not mean
+every hop drawn between them is healthy, and it does not mean application
+traffic works. Link colour follows the rule you chose. Keep that in mind before
+pasting a screenshot into a change record.
+
+## Find what is on the network
+
+Two tools, and they build one diagram between them.
+
+**Ping sweep** walks a subnet and reports what answered. For each host it asks
+what it can without credentials: a name — reverse DNS first, then LLMNR,
+NetBIOS and mDNS, because a lab subnet usually has no PTR records — the MAC
+address out of this machine's own ARP table, the manufacturer behind that MAC,
+and which of eighteen common TCP ports are open. Both halves are switchable:
+**Identify** turns the name and MAC lookups off, **Ports** the port scan,
+which is the noisiest thing the app does.
+
+A switch or firewall usually answers none of those name lookups, but its web
+interface presents a certificate, and that often says what the device is.
+When the port scan finds HTTPS open (443 or 8443), the sweep reads the
+certificate. It never logs in and never trusts the certificate; it only reads
+what the certificate says:
+
+- **Name:** used only when nothing else named the host. Hover it and it says
+  it came from the certificate.
+- **Serial:** Cisco puts the chassis serial in the certificate, and Fortinet
+  uses the serial as the certificate's name. A serial is never shown as a
+  hostname, and it goes onto the device when you add it to the diagram.
+- **Product:** such as *Fortinet FortiSwitch*, shown in the *Model* column
+  when the crawl hasn't already filled it in.
+
+This works on both new and old equipment, including switches that only speak
+TLS 1.0. It needs **Ports** turned on, because the sweep only reads a
+certificate from hosts it knows are serving HTTPS.
+
+For hosts serving plain HTTP (port 80 or 8080), the sweep also reads which
+web server answered, such as `cisco-IOS` or `Microsoft-IIS/10.0`, and the
+page title unless it's a server's default page. Hover the **80** or **8080**
+port in the results to see it. This is the software behind the page, not the
+device's name, so it never appears in the *Name* or *Model* columns.
+
+### MAC addresses behind a router
+
+A sweep reads MAC addresses from this computer's own ARP table, which only
+holds hosts on your own segment. For a subnet you reach through a router, the
+*MAC address* and *Manufacturer* columns stay empty. That's the correct
+answer, not a fault.
+
+The router knows those MACs, so after a sweep you can ask it. Under **MAC
+addresses behind a router** above the results:
+
+1. Pick an **SNMP credential**. Only credentials saved in the vault are
+   offered, and the vault must be unlocked.
+2. Check the **Gateway**. It starts as the first address of the subnet you
+   swept, which is where most networks put the router; change it if yours is
+   elsewhere.
+3. Choose **Read gateway's ARP table**.
+
+Hosts that had no MAC get the gateway's, with the manufacturer looked up
+from it. Hover the MAC to see which gateway it came from. A MAC the sweep
+already had is never replaced, and nothing happens unless you pick a
+credential and press the button. The sweep itself never uses credentials.
+
+This uses the same SNMP credentials as discovery, v2c or v3, and reads the
+standard ARP table that routers and firewalls publish over SNMP.
+
+A sweep only sees hosts on this segment for MAC purposes — ARP does not cross
+a router — so a routed sweep shows a dash rather than the gateway's address.
+That is the correct answer, not a gap.
+
+**Discover devices is four steps**, in the order you decide them. **1 Where
+to start**: the seeds (typed, from a CSV, or filled from this project), how
+many hops to follow, which address to probe a device on, the subnets to stay
+inside, and what to log in to. **2 How to log in**: the SSH login or a saved
+credential, the port, SSH or telnet, a second login, the rules that pick a
+credential by subnet or vendor, SNMP for devices that refuse SSH, and the
+API login the collector uses. **3 What to read and keep**: how many devices
+at once, how long to give one, retries, what else to read from each device,
+reverse DNS, the diagnostic tick, and **Ask everything again** — a command a
+device refused on its last run is otherwise not sent to it again. **4
+Advanced** is folded: the engine,
+a dry run, SNMP walks saved on another machine, and the engine's own view —
+the plan preview, the command log, the shadow report and the topology it
+built, with **Review and draw** — which used to be a tab called Collect.
+**Discover** comes after the steps. Ping sweep is Discover's other tab.
+
+**Stay inside these subnets** is a boundary: a neighbour with no address
+inside the subnets you list is drawn from what its neighbour said and never
+logged in to, so its own neighbours are never seen and a survey of one site
+stays on that site. A seed you typed is always dialled. Tick **Discover
+everything** to map an estate instead: every neighbour of a kind ticked
+under Log in to is then followed wherever its private address is, and the
+subnets you list only add public ranges the crawl may enter. With no
+subnets listed the crawl has no boundary either way, and the dry run says
+so. With either engine the **Log in to** chips decide what is logged into —
+a neighbour of a kind not ticked is drawn from what its neighbour said
+and never connected to — **Reach devices over** can fall back to telnet
+when SSH does not answer (never after a rejected password), and where a
+device refuses the login, every other login saved in this project is tried
+in turn, then the **second login** typed for the run. **At once**, **Give
+up after**, **Retries** and **Also read from each device** are the classic
+crawler's; with the collector a line says so.
+
+**Discover devices has two engines.** The default, **Corelens collector**,
+recognises each device, sends it only its own OS's read-only commands from the
+catalog, and follows its CDP and LLDP neighbours, the next hop of every route
+it holds, and the neighbours it knows only from its ARP table — within the hop,
+device and subnet limits. It takes one SSH login (saved or typed), one API
+login, and one saved SNMP login for devices that refuse SSH. An API login is
+saved for the API it serves and is sent only there: a *Device or FMC API
+login* to FortiGates' and AOS-CX switches' REST APIs and to an FMC, a *Palo
+Alto API key* to Palo Alto firewalls' XML API. A Palo Alto is asked over its
+XML API only read-only show commands, and only those its SSH session gave
+nothing for; its key travels in a request header, never in the address. Its
+result fills the same table and review
+below. **Classic crawler** is the older engine, kept while the collector meets
+the rest of your estate; the rest of this section describes it. The controls
+it alone reads — At once, Give up after, Retries, Also read from each device —
+say so beside them when the collector is chosen; Telnet, the second login and
+the device classes work with either engine.
+
+**Reach devices by hopping through the ones that found them.** Tick this on
+the Discover form and either engine, instead of opening an SSH session
+to every address straight from this machine, logs in to a seed, then runs
+that device's own `ssh` to the next device it found, and on down the chain —
+the way you reach a switch only the core can see. It works from any platform
+Corelens identifies: OpenSSH on a Linux-shell switch or host, `ssh user@host`
+on Arista, Junos, ArubaOS-CX, Dell and the rest, `ssh -l user host` on Cisco
+IOS, IOS-XE, IOS-XR and NX-OS, `execute ssh` on FortiOS. The run's own login
+is used the whole way. Corelens never writes to a device it passes through
+and types the password only at the next device's own prompt. If a hop can't
+be made, that one device is reached directly instead, so nothing is lost.
+Both engines hop. The collector checks the host key of the first device it
+logs in to against the ones Corelens remembers; the key of a device behind
+it is checked by that device's own `ssh`, so it is not remembered here.
+
+**NVIDIA Cumulus Linux 5 and Aruba CX.** Both engines read a Cumulus 5
+switch (an SN2010 and its kin) through NVUE: each `nv show` is asked as
+`-o json` first and, when that does not read, as the table it prints — the
+identity, interfaces and their addresses, VRR's shared gateway addresses,
+LLDP and CDP neighbours with their management addresses, VLANs and which
+ports carry them, spanning tree, bonds and the MLAG peer link, VRFs and
+their routes, OSPF neighbours, and VXLAN when it is on. Neither engine ever
+types `sudo`: what only `sudo vtysh` or `sudo lldpcli` shows is read from
+NVUE's own views instead. An Aruba CX on AOS-CX 10.16 or later, whose
+`show version` says `AOS-CX`, is recognised by both, and both read its
+routes in every VRF, its addresses and LAGs from `show interface`, its
+VLANs and its ARP table across VRFs.
+
+**Discover devices** logs into switches and routers and reads what they know:
+CDP and LLDP neighbours, MAC address tables, port channels, whether the box is
+a stack or a chassis pair, and where it sends traffic it has no other route
+for. It walks into infrastructure only by default — router, switch, firewall,
+wireless controller — so an access point or a workstation is drawn from what
+its neighbour said rather than logged into.
+
+A device discovery can't log into but can reach over **SNMP** isn't just a
+box. It brings its **LLDP neighbours**, so its cables are drawn from its own
+side, and the **MAC addresses learned on its ports**, with the maker of each
+and an address where the device knows one. Those neighbours are followed like
+any other device's. A few limits come from the devices themselves:
+
+- A Cisco switch's MAC table over SNMP covers **VLAN 1 only**. Over SSH it
+  reads every VLAN.
+- A FortiSwitch's SNMP MAC table isn't in the standard format, so it gives
+  neighbours but no attached hosts over SNMP.
+- A switch that advertises no LLDP, such as a UniFi, can't have its uplink
+  told apart from an access port. Tick **single port only** when choosing
+  attached devices to leave out crowded ports like that.
+
+A host two switches both learned is drawn once, on the switch nearest where
+the crawl started.
+
+It also visits each device's **default gateway**, even when no switch lists
+it as a neighbour. A firewall at the edge usually doesn't speak CDP or LLDP,
+so without this the device at the top of the diagram would be the one never
+tried. The gateway is tried like everything else: SSH first, then each SNMP
+credential in turn. It is skipped if it falls outside the subnets you
+allowed, is in an excluded subnet, or is beyond the hop limit.
+
+**They meet.** A device found both ways is one device: the sweep records the
+MAC it read, the crawl matches the MAC a switch learned on a port, and the
+host moves onto that port with the cable drawn. Running either again updates
+the diagram rather than drawing a second copy beside it.
+
+**A sweep reads what the crawl already drew.** Every row in the sweep's
+results is looked up on the diagram, on every page, by MAC, then address,
+then name:
+
+- **Name**: a host the network would not name shows the name the diagram
+  has for it. Hover it to see that it came from the diagram and how the
+  device was found, such as *found by SSH login*. When the network did name
+  it and the diagram calls it something else, you see both:
+  `LabDesktop01 · on diagram as DESK-PC-1`.
+- **Model** and **Switch port**: from the crawl. Hover the model for the
+  serial and software version.
+- A host nothing has drawn shows dashes, not guesses.
+
+Adding a host the crawl already drew doesn't redraw it or rewrite its record.
+The sweep adds the ports it found open and fills in a MAC, manufacturer or
+name only where the device has none. It never replaces the device's own
+name, or *SSH login* with *Ping sweep*.
+
+### What lands on the device
+
+Everything discovery proves is written onto the device itself, so opening one
+shows what is known without anyone typing it: its manufacturer and MAC from
+the sweep, its model, serial and software from the crawl, the VLAN and the
+switch port it hangs off from the switch that sees it, and the ports it
+answers on. A stack's members each keep their own serial, which is what an
+RMA is keyed on.
+
+Every one of those fields stays editable. A value you correct by hand is
+yours — re-running discovery updates what it can prove and leaves the rest
+alone.
+
+**Export → Devices and links as CSV** writes all of it, one row per device and
+a column per fact, which is the file to read when profiling an estate rather
+than redrawing it. A device nothing is known about still gets a row.
+
+### Arranging what was found
+
+**Arrange by layer** lays the page out the way an engineer draws one: the
+way out at the top, then the edge, the core, the distribution and access
+layers, and the things plugged into them at the bottom. Where nothing says
+what a group of devices is — a crawl that could only call everything a
+switch — the device fewest hops from the rest goes at the top of the group and
+each hop is a layer down. A switch with more than twelve hosts on it gets them
+in two rows underneath rather than one row a screen wide.
+
+It decides the order from evidence rather than from what each box looks like.
+Where a crawl read a device's default route, that device sits *below* whatever
+it forwards through — the device's own statement about where its traffic goes
+outranks any guess from its icon. Where a switch reported a MAC on a port, the
+thing on that port sits below the switch. Only what neither of those covers
+falls back to the icon.
+
+It rearranges rather than tidies, so it is on a menu rather than automatic,
+and one undo puts the whole page back. A locked device is never moved, and
+neither is one you moved by hand since the last arrangement: it is pinned, what
+hangs off it gathers under where you put it, and the message says how many
+stayed. **Unpin moved devices** on the Arrange menu releases them.
+
+### Folding a big estate
+
+A device with six or more below it can fold them away. Right-click it and
+choose **Collapse**; what hung off it leaves the page and a chip appears
+under the device saying what it holds and the worst of it — *12 access ·
+2 down*. Click the chip to open the fan again: the view goes to it, and a
+breadcrumb at the top-left of the canvas — *Diagram › DIST-2* — names the
+way back; clicking **Diagram** folds it again and shows the whole page.
+
+Zoomed out past 40 %, where the canvas stops drawing labels, every such fan
+folds on its own, so a two-thousand-device estate reads as its backbone with
+chips rather than as dust. Zoom back in and the fans return. **Fold fans
+when zoomed out**, on the Arrange menu, turns this off for this machine.
+
+The Arrange menu also folds in bulk: **Collapse by site** folds each site the
+devices carry — or each group, where devices are grouped and carry no site —
+into one box with a chip; **Collapse below Distribution** (or whichever
+roles have a fan to fold) folds the fans under every device of that role;
+**Expand everything** opens all of it. Nothing is deleted or moved by any of
+this: folding is a way of looking, and a diagram saved while folded reopens
+whole.
+
+The **Monitored objects** table is a tree of the same estate: site › role ›
+device, with links under each site. A branch says how many it holds and how
+many are down or warning, and opens on a click. The branches that will not
+fit the panel fold first, except the one holding whatever is selected on the
+canvas — selecting a device opens its branch and brings its row into view —
+and a branch you opened or closed by hand stays as you left it.
+
+### Stacks and chassis pairs
+
+A stack is one device on a diagram and several boxes an RMA is raised against,
+so each member keeps its own serial. A crawled device that reports one shows
+which technology holds it together — StackWise, VSF, VSX, Virtual Chassis —
+and lists its members with their numbers, roles and serials. It is drawn with
+the **stacked glyph** — its symbol doubled, one box behind the other.
+
+Discovery cannot see every pair, so the device inspector has an **HA pair or
+cluster** checkbox. Tick it on a firewall pair, a cluster or a stack not yet
+crawled and that device draws stacked too. A re-crawl never unticks it.
+
+A **chassis pair** is different from a stack and is drawn differently. VSX,
+StackWise Virtual and VSS are two switches sharing an inter-switch link, and
+the whole reason they exist is that either half can fail — so they are drawn
+as two devices with that link between them, never collapsed into one box —
+each half keeps the single glyph.
+
+These readings are marked **unverified** until the parser behind them has met
+that kind of hardware: they were written from vendor documentation, and the
+panel says so rather than presenting a guess as a fact. Check one against the
+device and tell us, and the flag comes off.
+
+### Credentials
+
+SSH and SNMP credentials can be saved in the encrypted vault and picked by
+name, or typed for one run. **Several SNMP credentials can be listed, v2c and
+v3 mixed** — each is tried in turn until one answers, which is what a mixed
+estate needs.
+
+How a scan was set up is remembered between sessions: the subnets, the seed,
+the port, the hop limit, which credentials were chosen. **No password is ever
+remembered outside the vault.** The settings store is plain text beside your
+projects, so it holds the shape of a scan and never its secrets.
+
+**A saved secret is never shown again.** A password, community or key can be
+seen while you type it and at no other time: there is no eye beside a saved
+login and no way to read one back. If you are not sure what is saved, replace
+it. **Logins belong to the project** they were typed into, or, when you
+choose so, to every project of its workspace (see *Logins a whole workspace
+shares*). They are listed under the **Settings** of the projects that can
+use them, with the SSH host keys each has remembered, and nowhere else —
+the start screen lists neither, and a project of another workspace can
+neither see nor use them. Deleting a project deletes its own logins, and
+deleting a workspace deletes the logins it kept for all its projects.
+
+**Open the vault by itself.** Once it is unlocked, tick **Open by itself on this
+computer** to keep the vault's key in the system keychain (Credential Manager,
+Keychain, or the Secret Service on Linux). The passphrase is never kept. Anyone
+who can sign in to this account can then use the saved credentials, so leave it
+off on a shared machine. Untick it to need the passphrase again.
+
+**Where credentials were used.** **Where they were used**, under the saved
+credentials, lists every time one was offered to a device — for a crawl, a
+backup, an SNMP check, a ping from a device — with when and how often. It is kept
+on this machine only, and can be cleared.
+
+**Every saved login is tried.** Wherever Corelens logs in — a crawl under
+either engine, a backup, an SSH tab, Path check, Tracert, and Path-Trace's
+checks from a device — a device that refuses the chosen login is offered
+every other SSH login saved in this project, in turn, before it is given up
+on. Only a refused login moves on to the next: a device that does not answer,
+or whose host key has changed, is reported at once rather than tried once per
+login. Each login offered is listed under **Where they were used**.
+
+**Starting too often.** A crawl, sweep, backup or validation started many times
+within a minute is refused with how long to wait. A person never meets this; it
+stops a fault from scanning a network in a loop.
+
+## Run a crawl the way your estate needs
+
+**Seeds.** **Seed devices** takes several at once: addresses or hostnames,
+separated by commas. With the collector a seed is a device; a range is refused,
+with a pointer to Ping sweep or the classic crawler, because the collector
+visits one device at a time. The classic crawler also takes ranges up to a /20,
+first narrowed to the addresses that accept a connection on the login port.
+**From CSV…** adds the address column of a spreadsheet.
+
+**How it runs** — the classic crawler's controls; with the collector only the
+hop limit, the subnets and the logins named above apply, and the header counts
+the devices as it goes, naming the last command each answered. **At once** sets how many devices are worked on together,
+**Give up after** how long one device may take, and **Retries** how often a device
+that did not answer is tried again — a refused login is never retried. **Stop**
+stops at once. **Devices this run** shows every device live: queued, probing,
+authenticating, waiting for a push approval, collecting, done, or failed and why.
+
+**What is read.** **Also read from each device** chooses ports and VLANs, spanning
+tree and the routing table, and whether to look up names in reverse DNS. What was
+read appears in the device's inspector under **From the last crawl**.
+
+**Which login where.** The discovery form offers the project's saved login as a
+tick box, named, and **off until you tick it** — a crawl logs into a whole
+estate, so it does not start doing that on its own. Ticked, it is tried first;
+the project's other saved logins follow, then anything typed below it. The
+same goes for each SNMP row.
+In a device's inspector, **Log in with** and **SNMP with**
+pick saved credentials to try on that device first. **Saved credentials by subnet
+or vendor** in the crawl panel does the same for a subnet or for every device a
+neighbour reports as, say, a FortiSwitch. The most specific match is tried first.
+Only the vault's reference is sent; the password never leaves the vault.
+
+**A diagram you drew, checked against its own devices.** Right-click an
+empty part of the canvas and choose **Fill in drawn links from the
+devices**. Every device drawn on the page that has an address and a login
+is asked who is on its ports — its CDP and LLDP tables and its own port
+table — and nothing else is contacted: a neighbour a device reports is
+never dialled, and one that is not on the page is not put on it. Routing,
+BGP and ARP are never read: a cable is told by what is plugged into a
+port, not by who a device talks to. What the devices say is matched to
+what you drew, as one undo step:
+
+- **A drawn link the devices confirm** takes its port at each end and is
+  coloured by what the port is made of: Ethernet (copper), SFP or QSFP. That
+  comes from the type the device prints for the port; where it prints none,
+  from the port's name (`Te…` is an SFP, `Hu…` a QSFP). A Nexus names every
+  port `Ethernet`, so a port it gives no type for is left uncoloured.
+- **A cable the devices report between two drawn devices that you did not
+  draw** is drawn, with its ports filled in — where the far device was
+  named, or its serial number given. See "what is believed" below for what
+  is not enough to draw one.
+- **A drawn link no device reports is never removed.** Where at least one of
+  its ends was asked, it is kept as a **logical link**: purple and dotted,
+  "Logical: no cable found" in the legend — a link drawn to illustrate
+  something, or between two BGP peers with no cable between them, stays
+  exactly where you put it. A link whose ends could not be asked is left as
+  it was; the status line says how many. A link you set to **Logical** or
+  **Tunnel** yourself is not checked at all.
+- **Management links** — a cable on a device's `mgmt0`, `Management1`,
+  `fxp0`, or a switch's `Gi0/0` — are drawn in **sky blue**, thinner than a
+  cable. **Hide management links** on the same menu takes them off the page
+  and out of exports without deleting them.
+
+**What is believed, and what is not.** A wrong cable is worse than a
+missing one, so:
+
+- **Which drawn device a neighbour is** goes by its serial number, then its
+  name — what the device calls itself when it answers, then what it is
+  called on the page — then the address it is managed on. Whatever two
+  devices share identifies neither: a serial that comes under two names
+  (cloned virtual switches all report one), an address two neighbours give
+  (an anycast or a virtual address), a name or an address two drawn devices
+  have. Where the serial names one drawn device and the name another,
+  nothing is guessed.
+- **Whose an answer is.** The device that answers at an address says what
+  it is called. Where that is the name of *another* device on the page, the
+  answer is counted as that device's, and the status line names the device
+  whose address needs correcting. Two differently named devices drawn with
+  one address are two devices; where the answer does not say which of them
+  it is, neither is asked. The same device drawn twice, under one name and
+  one address, is one device.
+- **A match by address alone** can confirm a link you drew. It never draws
+  one.
+- **One port, one cable.** Two reports that put two cables on the same port
+  of a device cannot both be right, and neither is believed — unless both
+  ends report one of them. A cable both of its ends report says so.
+- **Several neighbours on one port** are a shared segment — a provider's
+  layer-2 service between routers, a switch that passes CDP through — not
+  one cable. It can confirm a link you drew, and draws none.
+- **A neighbour seen over a tunnel, a VLAN interface or a loopback** is an
+  adjacency, not a cable, and is left out. A cable on a subinterface is the
+  cable on its port.
+- **Where LLDP sends a port's description** instead of its name, each end
+  names its own port and the description is kept only where nothing else
+  names that end. CDP and LLDP are both read; where both name a port's
+  neighbour, CDP's word for the far port is used and LLDP fills what CDP
+  left out.
+- **By MAC address, for a firewall or a router only.** An FTD and most
+  firewalls speak neither CDP nor LLDP. A link you drew from a switch to a
+  firewall or a router is filled in from the switch port that learned the
+  address of one of that device's own interfaces — read from the device
+  itself, so it needs a login — and of no other such device, and no more
+  than eight addresses. One address is one cable: where two switches both
+  learned it, the port that learned fewest is where it is plugged in; a
+  bundle to a pair of switches gets both. A VLAN interface never names the
+  port, an address learned over the overlay (`nve`), a VLAN interface or the
+  peer link is not on a cable, and a port you typed is kept. This never
+  draws a link nobody drew, is never used for a switch — in a fabric every
+  leaf answers with the anycast gateway's address — and an ARP table is
+  never consulted, for the same reason. These readers are built from the
+  vendors' documentation and say so until a device's own output has
+  confirmed them.
+
+**Every link Fill in touched says what it rests on**, when you point at it
+and in its details: which device reported it, on which port, what it said
+it saw there, and whether the far device was matched by serial number, by
+name, or by address only. A cable that looks wrong can be traced to the
+report it came from. The status line says what was left out and why:
+cables reported and not drawn, neighbours that are not on the page, and
+devices whose address answered as something else.
+
+A legend at the top left of the canvas says what each colour means, for the
+colours on the page; exported drawings carry the same key. A colour you gave
+a link yourself is kept, except that a logical link with no cable found is
+always purple.
+**Clear the marks the devices left on links** takes the colours off again
+and leaves the ports.
+
+**What a device is, without a crawl.** Right-click a device and choose **Get
+device info**. Corelens logs in to that one device — its own address, with
+its own login or the project's, and the project's other saved logins in turn
+if that is refused — asks it what it is, and writes the answer
+into its fields: hostname, model, every chassis serial, software, the base
+MAC where the platform prints one, and the members of a stack with their
+serials. The addresses on its own interfaces are added to its **Addresses**
+under **Checks**, each named after its interface; the address it is managed
+on stays the primary, and no check is made for the others until you add one.
+Link-local addresses (`fe80::…`, `169.254.x.x`) are left out: nothing off
+that link can reach them. The answer lands on the device whichever page is in
+front when it arrives, and on every other drawing of it — a device on another
+page managed on the same address.
+This is not a crawl. The device is asked its version, whatever else
+its platform needs to state a model and serial, its stack table and its own
+interface table; it is
+never asked about its neighbours, its ARP or MAC tables or its routes, no
+other address is contacted, and nothing is written to it. The status line
+lists the commands that were sent, so you can tell a network's owner exactly
+what was asked. A field the device did not answer keeps what you typed, and
+the display name is never changed. It works over SSH; a device reached only
+by Telnet or SNMP is not read this way.
+
+**A shell on a device.** Right-click a device and choose **SSH to this
+device**. It logs in with the device's own saved login — the project's other
+saved logins in turn if that is refused — and opens as a tab in
+the bottom panel's **SSH** section, beside every other shell you have open —
+a real terminal, so line editing, colour and `?` completion all work as they do
+on the device. Switching tabs keeps everything the device has said. A device
+with no address, or no login of its own, says so rather than waiting to time
+out. Sessions are never saved: closing the project closes them all.
+
+**Telnet, for equipment that offers nothing better.** Right-click a device
+and choose **Telnet to this device**. The session opens in the same **SSH**
+section, its tab marked *telnet*, and is typed into, logged, kept alive and
+reconnected with Enter like any other. It logs in with the device's own saved
+login, or the project's, and only that one: trying the others would send
+more passwords in the clear. A device with no saved login is opened anyway,
+and its own *Username:* and *Password:* questions are on the screen for you to
+answer, which is also how a device with only a line password is reached.
+**Everything you type, the password among it, crosses the network
+unencrypted**, and the status line says so each time. Telnet is never used
+unless you choose it; prefer SSH wherever the device has it.
+
+**Or the terminal you already use.** The same menu offers **SSH in an external
+terminal**, which hands the connection to PuTTY, Terminal or whatever your
+desktop uses. **The password is not passed to it** — no client takes one
+without putting it on a command line, where the rest of the machine can read it
+— so the client asks, with the username already filled in. Corelens knows
+nothing about a session it did not open: no log, no colouring, no keepalive.
+Set which one the first menu entry uses, and the command to run, on the SSH
+tab.
+
+**A serial console, the port found for you.** For a device with no address
+yet, one that has lost its configuration, or one sitting in its boot loader:
+plug the console cable in and press **Console** on the dock's **Console**
+tab, or
+right-click a device and choose **Console to this device**. Corelens lists
+this computer's serial ports and opens the USB serial adapter among them —
+the console cable, or the device's own USB console socket — so you do not
+need to know whether it is COM3 or COM7 today. Console sessions have a tab
+of their own in the dock, beside **SSH**, and are typed into, logged, found
+in, reordered and closed the same way as a shell.
+
+- **Port** is *Automatic* unless you choose one. With two adapters plugged
+  in Corelens will not guess, because a guess types into the wrong device;
+  it says so and you pick. A console on a built-in or Bluetooth port is
+  never picked for you, and is always in the list.
+- **Speed** is 9600 unless you change it, and the change is remembered. The
+  line is 8 data bits, no parity, 1 stop bit, no flow control.
+- **Nothing is sent by opening it** — no wake-up Enter, no probing for the
+  speed. Press Enter yourself. On a console a stray byte can interrupt a
+  device that is booting.
+- **Send break** appears on a console session and holds the line for a
+  quarter of a second: what a boot loader waits for during password
+  recovery. It is sent only when you press it.
+- If the cable comes out, the tab stays with what it said; press Enter in
+  it to open the same port again.
+- From a device's menu the tab carries the device's name, but the cable is
+  whichever one is plugged in: Corelens cannot tell what is at its far end.
+- On Linux the account must be allowed to use serial ports (the `dialout`
+  group on most systems); the refusal says so. Linux also lists the
+  kernel's placeholder `ttyS` ports, which are never picked automatically.
+
+This has been tested against a pseudo-terminal, not yet against a real
+console cable.
+
+**The order of the session tabs is yours.** Drag a session's tab onto
+another and it takes that place; the rest move along. With the tab focused,
+**Ctrl+Shift+Left** and **Ctrl+Shift+Right** move it one place. Only the
+order changes: the session in front stays in front, and no shell or log is
+touched.
+
+**The controls on the SSH tab** apply to every session you have open:
+
+**A device this computer cannot reach.** Where only a neighbour can reach
+a device — a management network with no route from here — right-click it
+and choose **SSH through** *the neighbour's name*: there is one entry for
+each device a link on the page joins it to that has an address, up to six.
+Corelens logs in to the neighbour, runs that device's own `ssh` to the
+target with the same login, and hands you the session as an ordinary
+terminal tab; the tab's tooltip says which way it went, and reopening it
+goes the same way. The password is typed only at the far device's own
+prompt. Nothing is changed on either device, and a hop made from a Linux
+host writes nothing to its `known_hosts`. A wireless controller has no
+client to hop from and says so.
+
+- **Font** and **Size** — how the terminal is drawn. Remembered on this
+  computer, not in the project.
+- **Colour the output** — adds colour to devices that send plain text: errors
+  and `%` lines, up and down, addresses, MACs, interface names and the prompt.
+  *Administratively down* is coloured apart from *down*, because one is a
+  decision and the other is a fault. A device that colours its own output, and
+  anything drawing a full screen, is left exactly as it is.
+- **Save the log** — appends a readable transcript of this session beside the
+  device's backups: the same configuration folder, the same folder per device,
+  the same file-name pattern, with `session` as the kind. One file per device
+  per day, appended to, so reconnecting continues the same transcript. Escape
+  sequences are taken out, so the file can be read and diffed. A ✎ on a tab
+  says that session is being recorded. On to begin with, wherever a
+  configuration folder has been chosen; **Settings ▸ Start every session
+  logging** turns that off.
+- **Copy on select** — highlighting text copies it. On to begin with.
+- **Keepalive** — how often, in seconds, to tell the connection the session
+  is still there, so a firewall or NAT in between does not drop it. This is an
+  SSH-level message. **Last confirmed** says when the connection last took
+  one. Set it to 0 to turn it off.
+- **Keep the command line awake** — on by default. A device's own idle
+  timeout (`exec-timeout` and its kin) counts only what is typed, so an
+  SSH keepalive alone does not stop "Inactive timeout reached, logging out".
+  With this on, each keepalive also sends a space and a backspace, which
+  cancel out. They go only when the line is a bare prompt (`LEAF-05#`,
+  `router>`, `$`) and you typed nothing since the last one. Nothing is sent
+  into a half-typed command, at a `--More--` or at a question, and never a
+  newline. The keepalive interval has to be shorter than the device's
+  timeout.
+
+**The project's own login.** **Settings** holds one SSH and one SNMP
+login for the whole project: **Save** puts it in the encrypted vault, **Replace**
+types a new one over it, and **Wipe** takes it out of the vault altogether.
+**Every device with no login of its own uses it**, so a whole estate needs one
+password typed once.
+
+**An API login.** A **Device or FMC API login** in the vault is a token, or a
+username and password, for a device's own HTTPS API — a FortiGate, an AOS-CX
+switch, or the FMC that manages FTDs. Leave the username blank for a token, and
+set the **HTTPS port** only when it is not 443 (a FortiGate's admin port is
+often moved). Pick it on Discover devices, or under its Advanced step, and the firewall's
+policies, addresses and FQDN resolutions are read over it. The certificate is
+pinned the first time; **Forget this key** in Settings is how a replaced box is
+trusted again.
+
+**A login for one device.** **Its own username and password**, further down the
+same inspector, is where you type one instead of choosing one. SSH takes a
+username, a password and an enable secret; SNMP takes v2c or v3 with its
+algorithms. **Save** puts it in the encrypted vault — making the vault and
+asking for a passphrase if there is not one yet — and writes only its reference
+on the device, so it is still there after the app is closed or updated.
+**Replace** types a new one over it and **Clear** deletes it from the vault
+outright. The project file never holds the password, which is why it can be
+handed to somebody else.
+
+**Before and after.** **Dry run** shows what a run would do — seeds, logins,
+limits, commands — without sending anything. **Profile** saves the whole form
+under a name (never a password) to use again.
+
+**What it found.** **Findings** lists loops nothing blocks, duplicate MACs,
+one-way links, drawn links nobody reported, spanning-tree-blocked links, up trunks
+with nothing identified on them, and devices linked to nothing. Each device gets a
+role — core, distribution, access, edge, firewall — with the reasons in its
+**Role** field. On a page with Physical and Logical views, cables go on Physical
+and layer-3 hops (dashed **L3** links) on Logical.
+
+**Review before it lands.** **Add … to diagram** lists every change first: new and
+changed devices ticked, moved and missing ones not. Only what you tick is applied,
+as one undo step.
+
+## More checks, and their history
+
+**Kinds of check.** Besides ping, TCP, DNS and HTTP(S), a probe can be a **UDP
+service reply** (it sends a DNS query, an NTP request or bytes you give, and is
+healthy on any reply), a DNS check that **asks one server** for a record type,
+or **SNMP uptime** with a saved credential — a device that restarted since the
+last check shows as a warning.
+
+**Templates.** **Save as template** on a probe, then add it to another device with
+**From a template…**, or to every selected device at once.
+
+**History.** Each probe shows its response time and status as sparklines, live or
+over the last hour, day or three days, with how much of the time it was up.
+
+**Path check.** The **Path check** tab asks whether one device can reach another:
+from this machine on ICMP, a TCP port or a UDP port, or from a device using its
+own ping over SSH. It shows the path the diagram draws between them, hop by hop,
+and names the first one that is down.
+
+**Path-Trace.** **Path-Trace** in the bottom panel answers a different question
+from Path check beside it: not *can* A reach B, but *which way would it go*.
+Pick a source device, a destination address, and it reads the tables a crawl
+collected — nothing is sent. Where a device's **forwarding table** was
+collected (CEF on IOS, `show forwarding` on NX-OS, the kernel's routes on
+Cumulus or a FortiGate, the Junos forwarding-table), that is what each hop
+is looked up in, because it is what the device forwards by; the routing
+table is used only where no forwarding table was read, and the hop says
+which. Where the two disagree on a prefix or a next hop, the hop and the
+trace say so. You get the hop-by-hop decisions with the
+prefix, protocol, next hop, outgoing interface and metric; **Why this path?**
+explaining which route won and why, including a BGP next hop resolved through
+the IGP down to a real cable; every equal-cost path where there is more than
+one; and the path lit up on the diagram with everything else dimmed.
+
+**Simulate a failure** takes a device out of the calculation and works the path
+out again. **Nothing is sent and no device is changed** — it filters the copy
+of the routing tables already held, and any alternate it finds is one that
+device's own table already contains, which it says.
+
+It will tell you when it cannot answer rather than guessing: a named VRF, a
+device whose routing table was not collected, or anything VXLAN, each say what
+is missing. Routes are collected from the global table only.
+
+**An application on a page of its own.** Name the flow — an application, a
+protocol and a port — and **Create application path page** draws that path as a
+new page beside your topology. The page holds only the path: the devices it
+crosses, the NAT and VIP steps as what they are, the VXLAN overlay and the
+underlay that carries it, and a column for each equal-cost path. **Your
+original topology page is never changed** — not moved, not highlighted, not
+added to. Generate a second application and you get a second page. Rename,
+edit, export or delete either without touching the network diagram.
+**Export report** writes the same thing as Markdown: the flow, the ordered
+device list with interfaces and next hops, the routing decisions, and a section
+saying what could not be resolved.
+
+**Compare.** **Compare runs**, in the Monitor group of the panel, puts two validation sessions, or two crawls,
+side by side — availability and response times that got worse; firmware, ports,
+neighbours and routes that changed — and saves the comparison as Markdown or CSV.
+
+**Tracert.** The **Tracert** tab runs a real traceroute now, from this machine
+or by a device over SSH, and names each hop by the crawled device that answered.
+A device's trace can take minutes — it waits on every silent hop and many look
+up a name for each — so the hops are shown as the device prints them, with the
+seconds counted. At 180 s it stops; what arrived is kept and marked cut short.
+**Create a page from it** to draw the path.
+
+## Find your way around a big diagram
+
+**Search everything.** **Ctrl+K** (⌘K on a Mac) opens one search over every
+page: device names, addresses, MACs, hostnames, ports, VLANs, subnets, probes,
+notes and shapes. Letters in order are enough — `csw1` finds `CORE-SW1`, and an
+address or MAC matches with its dots and colons left out. Enter goes to the
+result: its page, selected, in view. Picking a shape adds one. Type `>` first
+for commands instead.
+
+**One way of typing a filter.** The search, the dock's lists and the
+address register understand the same words: plain words match anything,
+`field:value` narrows to one field, a leading `-` leaves things out, and
+quotes keep a value with a space whole. In the search, `kind:address`,
+`type:router` and `tag:lab`; in the dock, `status:down`, `type:`, `tag:`,
+`site:`, `kind:link`, `name:` and `target:`; in the register, `tag:`,
+`vlan:`, `kind:`, `source:`, `site:` and the rest. So `sw -tag:lab` is the
+switches not tagged lab, wherever it is typed, and the dock lights the same
+devices on the canvas.
+
+**The address register** (**Addresses** on the rail) is a workbench: the
+subnets down the left as a tree — containers and what they hold, each with
+how full it is — and on the right the addresses of the subnet you choose,
+or of every subnet when you choose **All subnets**. **Allocate**, **Split &
+merge** and **Hierarchy** sit above the table and start from the subnet
+chosen; **Addresses** again comes back to the table. **Utilisation** and
+**History** are the other two views, and the sites, tenants and custom
+fields are behind the cog at the top right.
+
+**Filter.** **Filter** on the canvas toolbar dims everything that does not match —
+device type, vendor, role, tag, health, how it was discovered, VLAN, subnet or
+text — so the rest stands out without anything being hidden or moved.
+
+**Focus.** Right-click a device, or a selection, and **Focus on this** to dim all
+but it and the devices one or two links away. **Escape** or the chip at the top leaves focus.
+
+**On the device itself.** The inspector lists a device's **Neighbours** — port
+here, device, port there, link state — each one a click away. **Attachments**
+keeps paths to files that stay where they are (photos, manuals, configs) and
+opens them. Select a link and it shows the **port at each end** as a crawl read
+it: status, speed and duplex, VLAN or trunk, and error counters — so a link that
+is up but dropping frames shows for what it is.
+
+**Change many at once.** Select several devices, or several links, and the
+inspector edits what they share — role, site, rack, vendor, tags — in one undo
+step.
+
+## Mark it up
+
+**Sticky notes.** Drag **Sticky note** from the palette. Notes read Markdown:
+headings, bullets, numbered lists, `- [ ]` checkboxes, quotes, rules, **bold**,
+*italic*, ~~struck~~, `code` and links, and export the way they look.
+
+**Ink.** **Pen** above the canvas draws freehand in five colours and four widths;
+**Eraser** removes a stroke. Ink moves with the diagram, belongs to its page and
+can be hidden — hidden ink is left out of exports. Escape puts the pen down.
+
+**Comments.** Devices and links take comment threads: a name, a question or a
+note, replies, and **Resolve** when it is dealt with (**Show resolved** brings
+them back). A device with open
+comments carries a badge.
+
+## Work from the keyboard
+
+**Alt+arrow** moves the selection to the nearest device in that direction.
+**F6** moves between the palette, canvas, inspector and bottom panel; the bottom
+panel's tabs move with the arrow keys. Every control has a name a screen reader
+reads out. **?** lists every shortcut.
+
+**The rail** on the left is one stop for Tab: the arrow keys, Home and End
+move along it and Enter opens the item. From anywhere, **Ctrl+1** to
+**Ctrl+9** go straight to its first nine items — Diagram, Discover, Monitor,
+Paths, Backups, Terminal, Addresses, Racks, Inventory — and holding Ctrl shows
+each item's digit.
+
+**Tables.** A row that does something when clicked takes the keyboard too:
+Tab reaches it, Enter picks it, and Up, Down, Home and End move between the
+rows of that table.
+
+**A device's recent status** can be read without a mouse: Tab to the strip
+and Left and Right move a cursor along it (Shift for bigger steps), with the
+time and status at the cursor printed underneath. With no cursor it reads
+the time and status now.
+
+**Interface size.** The interface follows the window by itself: with
+**Settings ▸ Display ▸ Interface size** on **Auto**, the default, it is a
+little smaller in a laptop-sized window and a little larger on a big
+monitor. **Ctrl+Shift+=** and **Ctrl+Shift+−** (⌘⇧ on a Mac) make the whole
+interface bigger or smaller from anywhere, in steps of 10 % from 50 % to
+200 %, and **Ctrl+Shift+0** goes back to Auto; the size chosen is
+remembered on this machine, and the same setting offers 85 % to 140 % as
+buttons. **Ctrl+=** and **Ctrl+−** without Shift still zoom only the
+diagram.
+
+**High contrast.** Tick **High contrast** under **Settings ▸ Display**, or
+type *high contrast* into the command palette (**Ctrl+K**, then `>`), for
+black and white with strong status colours and a bold yellow focus ring. It
+is a bigger, heavier interface as well: never smaller than 115 %, controls
+with two-pixel edges, links underlined, the open tab marked by a heavy
+underline and the row under the pointer outlined. It starts on by itself
+when the system asks for more contrast.
+
+## Back up a Cisco over SNMP
+
+SNMP cannot read a configuration — no object returns one — but Cisco IOS,
+IOS-XE and NX-OS carry a table a manager can write a *request* into: send
+your running or startup configuration to this server, as this file. That is
+what the **Ask Cisco devices to send their configuration over SNMP** tick on
+the Backups tab does. Off every run until you tick it, because it is a
+write to the device, small as it is.
+
+**What you need.** An SFTP server the devices can reach, named under
+**Settings** with its port and the folder to drop into, and the
+login the devices are given for it — typed there, saved in the vault as its
+own kind, and never offered to a device as an SSH login. Then a saved SNMP
+credential the device accepts a write from: a read-write community, or a v3
+user with write access. The tick shows a picker for it.
+
+**What happens.** For each device, one SNMP write creates a row in the copy
+table — protocol SFTP, the configuration asked for, your server, the file
+name, the login — then Corelens polls the device once a second until it
+reports the copy done, destroys the row, logs in to your server, reads the
+file, and files it in the backup folder under the device's own name exactly
+as an SSH capture is. History and **Before and after** work unchanged. The
+file stays on your server; Corelens reads a copy. Both uses are listed under
+**Where they were used**.
+
+**What it costs.** The device logs in to the server itself, so it is given
+the SFTP login inside the SNMP write: encrypted under v3 with privacy, in
+clear under v2c, like the community beside it. A read-only credential is
+refused by the device and the run says so. A device without the table —
+most makers other than Cisco — is read over SSH as usual, and the run says
+why. Show commands always go over SSH. Nothing listens on this machine.
+
+Built from the MIB's definition; the first Cisco to answer one of these for
+real is what verifies it, so a diagnostic of that run is worth keeping.
+
+## A backup is the whole answer, or it is a failure
+
+A configuration is read off the device's command line, which ends an answer
+only by drawing its prompt again. Three things keep a short capture from
+being filed as a whole one:
+
+- **A line that only looks like a prompt does not end the read.** The
+  device's own prompt, left at the end, is believed at once. Any other line
+  of that shape — the close of a comment in a page of markup, a word and a
+  `#` — is believed only after the device has said nothing for a second, and
+  forgotten when more follows. A command that really changes the prompt to
+  another name takes that second longer.
+- **A session the device closes part-way is a failed backup.** The device is
+  listed under what failed, with *closed the session while answering*, and no
+  file is written.
+- **A configuration without its closing line is marked.** Cisco IOS and
+  IOS-XE end a configuration with `end`, an ASA or an FTD with `: end`.
+  One filed without it is kept and reads **may be incomplete** in the
+  results; run the backup again, and compare with the device if it stays.
+  Platforms with no such line (NX-OS, FortiOS, Junos) cannot be judged this
+  way, and are not marked either way.
+
+The same holds over telnet.
+
+## Backups and show commands over telnet
+
+**Reach devices over**, beside the port on the backup form, is *SSH only*
+unless you change it. *SSH, then telnet if nothing answers* tries telnet on
+port 23 for a device with nothing listening for SSH, and says so in the run's
+notes; *Telnet only* uses telnet for every device, on the port given when it
+is not 22. Never after a rejected password: the account exists and the login
+is wrong, and sending it again in clear text would be worse than failing. The
+configurations, the show commands and the device's tables are taken and judged
+the same way as over SSH. **Over telnet the username, the passwords and the
+whole configuration cross the network unencrypted**, and the form says so
+while it is chosen.
+
+## The device's tables, with every backup
+
+A backup also files each device's own **interface, ARP, MAC address and
+routing tables**, unless you untick **Interface, ARP, MAC and routing
+tables** on the **Backups** tab. Each is asked the way the device's platform
+spells it — `show ip interface brief` and `show ip arp` on Cisco IOS, the
+equivalents elsewhere — and filed in the device's show-commands capture for
+that run, so two runs can be compared with **Before and after**. Only
+commands that read are sent. A table a device has no command for, or
+refuses, is left out rather than filed as an error. The tick is remembered.
+
+**Every VRF, where the platform keeps them apart.** A Nexus answers
+`show ip interface brief` and `show ip route` for the default VRF alone, and
+a leaf keeps its SVIs, its management port and every tenant's routes in
+others. Its tables are asked for with `vrf all` — interfaces, ARP, IPv4 and
+IPv6 routes — and with the plain command where a release refuses that. Cisco
+IOS lists every interface whatever its VRF; its VRF routes are asked for as
+one more table, `show ip route vrf *`.
+
+A device drawn on more than one page is one device to a backup: it is listed
+once, logged in to once and filed once.
+
+## Capture show commands
+
+The **Backups** tab takes more than configurations. Tick **Show commands** and
+write the commands you want, one per line — they run on every selected device,
+and each device gets one file in its backup folder with every command's output
+under its own heading and a note of when it was taken.
+
+A device can have **its own** commands as well: set them under *Show commands*
+in its inspector, and they run after the global list for that device only.
+They only run when Show commands is ticked, so an ordinary backup never runs a
+list typed earlier.
+
+**Command sets** save typing the same list into every device of a kind. Under
+*Command sets by role or tag*, choose **Add command set**, give it commands, and
+say which **Roles** and **Tags** it applies to, separated by commas. Every
+device whose *Role* field or tags match gets the set; case and extra spaces
+don't matter. A device's commands run in this order: the global list, then
+each matching set in the order the sets are listed, then its own, with any
+command that repeats run once. The *Commands* column in the Backups table
+shows each device's total and the sets it picked up. A set that names no role
+and no tag applies to nothing. Sets are kept on your machine, and none come
+built in.
+
+**Paging.** Every session sends `terminal length 0` when it logs in and answers
+any `--More--` prompt, which covers most Cisco, Dell and Arista kit. For the
+rest, pick the platform under *Paging* and its own session-only command goes
+first: ASA/FTD, Palo Alto, Aruba/HP, Juniper, Huawei/H3C. FortiOS has no
+session-only pager command — its only one is a saved configuration change —
+so Corelens answers its `--More--` prompts instead of changing the device.
+
+**An FTD** (Firepower Threat Defense, managed by an FMC or by its own
+device manager) is backed up from its own command line, the `>` prompt an
+SSH login lands at: `show running-config`, the same thing you would copy by
+hand. No `enable` is sent — the FTD's command line has none and needs none —
+and it has no startup configuration of its own, so a startup backup of it is
+skipped and says why. The rules and objects an FMC pushes are in the FMC;
+**Collect** can read those from the FMC itself.
+
+**A FortiGate or FortiSwitch** is backed up with `show full-configuration` —
+every setting, defaults included; `show` alone gives only what differs from
+them. No `enable` is sent: FortiOS has none, and a read-only profile at the `$`
+prompt reads what it may. FortiOS keeps one configuration, so a startup backup
+is noted and skipped. Each command may take up to 300 s, because a FortiGate's
+whole configuration took half a minute in the lab.
+
+**Only commands that read are ever sent.** A command must be a `show`,
+`display` or `get` (or a paging command). Anything else — `reload`,
+`configure terminal`, `copy`, `write`, `clear` — and any show piped into
+`redirect`, `tee`, `append` or `save`, or sent to a file with `>`, refuses the
+whole run before a single connection opens, and the message names the command.
+
+A command a device does not recognise is kept in the file and marked, because
+"this platform has no such command" is itself worth knowing. Commands that need
+privilege still run on a device that refused enable; the file says it ran in
+user mode. FortiOS is never asked to enable.
+
+The list and the paging choice are remembered between sessions. Corelens ships
+with no commands filled in — the list is yours.
+
+## Name capture files
+
+Every capture is saved in its device's folder as
+`20260828-101530-running-config.txt` unless you say otherwise. To name captures
+the way a change record wants them, type a pattern under **File names** in the
+Backups tab, for example `{site}_{device}_{date}_{stamp}_{kind}`. The preview
+beside it shows the name the first selected device will get.
+
+| Token | Becomes |
+|---|---|
+| `{stamp}` | date and time of the run, `20260828-101530` — **required** |
+| `{kind}` | `running-config`, `startup-config` or `show-commands` — **required** |
+| `{device}` | the device's name (its address when it has none) |
+| `{address}` | the device's address |
+| `{site}` | the device's *Site*, or the project's when the device has none |
+| `{date}` | the date alone, `2026-08-28` |
+
+`{stamp}` and `{kind}` are required because without them one capture would
+overwrite another. A pattern missing either, or with a mistyped token such as
+`{sit}`, is flagged as you type, and **Back up** stays off until it is fixed.
+
+A pattern only names the file. It never changes which folder the file goes
+in: anything that is not a letter, digit, dot, dash or underscore becomes a
+dash, so neither the pattern nor a device's name can reach outside the device's
+folder. A very long device name or site is shortened to fit; the stamp and kind
+are never cut. Captures are listed newest first whatever the pattern, and
+**Compare with previous** and the *unchanged* note keep working. Leave the
+field blank to go back to the default.
+
+## Collect in groups
+
+A change window is usually collected in an order: the edge first, then what
+sits behind it, then the rest, checking between steps. Under **Collect in
+groups** in the Backups tab, choose **Add group** for each step. Give it a
+name and the **Roles** and **Tags** that belong to it, separated by commas,
+and use **↑** and **↓** to put the groups in order.
+
+- A device joins the **first** group whose roles or tags match it, so it is
+  never collected twice. The *Group* column in the device table shows where
+  each one landed.
+- Anything that matches no group is collected last, in **Everything else**.
+  Groups with no selected devices are skipped.
+
+Select devices and choose **Back up** as usual. Only the first group starts,
+and a list shows each group as *Waiting*, *Running*, *Done* (with saved and
+failed counts) or *Not run*. What happens when a group finishes depends on two
+options, both on by default:
+
+- **Pause between groups** waits after every group. Look at the results, then
+  choose **Continue with …** or **Stop here**.
+- **Stop when a group has a failure** waits only when something failed.
+  Untick *Pause between groups* and a clean collection runs straight through,
+  but still stops where a device could not be backed up, with the failure
+  already listed below.
+
+**Stop** cancels the group that is running; the groups after it are not run.
+The form stays locked while a collection is paused, because what the next
+group does was fixed when you pressed Back up.
+
+Every group in one collection shares the same run time, so **Before and
+after** and **Checks** treat the whole collection as one run. With no groups,
+Back up works exactly as it always has. Groups are saved on your machine, and
+none come built in.
+
+## Before and after a change
+
+Every device in one backup shares the same date and time, so a backup is a
+**run**. Take one run before a maintenance window and one after it, with the
+same devices and show commands. Then use **Before and after** at the foot of
+the Backups tab:
+
+1. Pick the **Before** and **After** runs. They start on the newest two, and
+   each shows its date and how many devices it holds.
+2. Choose **Compare runs**.
+
+The result lists every device and every capture that is in either run:
+
+- **Show commands are compared one command at a time**, so you see that
+  `show ip route` gained a line and `show cdp neighbors` did not change,
+  rather than one file that always differs because of its header. Every
+  changed command shows its removed (`-`) and added (`+`) lines.
+- **Configurations** are compared whole.
+- A command, or a whole device, that is **in only one run** is listed as such,
+  not left out. A switch backed up before a change and not after is exactly
+  what a window review needs to notice.
+- **Only what changed** is ticked by default. Untick it to see everything that
+  stayed the same too.
+
+Some things differ in every run: `show clock`, uptimes, counters. They show up
+as changes because they are changes. A very long output, such as a full
+routing table against another, is still compared line by line, in order. Where
+part of it has too little in common with the other to be lined up, that part
+is shown as taken out and put in whole, and says so. At most 400 changed lines are shown per command; the
+counts are always complete.
+
+Comparing only reads files in the backup folder. It never connects to a device.
+
+## Check a run for pass or fail
+
+Rather than reading every file after a window, write down what should be
+true and let Corelens answer it for every device at once. Under **Checks** in
+the Backups tab, choose **Add check** and fill in:
+
+- **Command**: the show command whose output to look at, exactly as it was
+  in your show-command list. Case and extra spaces don't matter.
+- **Output**: what to expect.
+  - *contains* and *does not contain* look for the text exactly as you typed
+    it; `0.0.0.0/0` means those characters.
+  - *matches* and *does not match* take a regular expression, where `^` and
+    `$` are the start and end of a line.
+- **Text or pattern**, and **Ignore case** if capitals shouldn't matter.
+
+Pick a **Run** (only runs with show commands are listed) and choose **Run
+checks**. Every device with show commands in that run gets one row per check:
+
+| Result | Meaning |
+|---|---|
+| **Pass** | the output is as expected |
+| **Fail** | it is not |
+| **Not accepted** | the device refused the command, so there is no output to judge |
+| **Not captured** | that command is not in this device's capture; add it to the list and back up again |
+
+Each row says why and quotes the line that decided it, with its line number.
+For a *contains* pass that's the line found; for a *does not contain* fail
+it's the line that shouldn't be there. Failures are listed first, and **Only
+what did not pass** hides the rest.
+
+A check with no command or no text is kept but not run, and the panel says
+how many are waiting. A regular expression that isn't valid is refused before
+anything is read, naming the check. Checks are saved on your machine, and none
+come built in. Running them only reads files already taken.
+
+## Export evidence
+
+Tick **Print-friendly** in the Export menu for a diagram in greys on white — no
+header band, pale fills left unprinted, every mark dark enough to read on paper.
+Statuses stay distinguishable without colour: each badge, link label and legend
+entry carries its glyph (✓ ! ✕ ? ⚙), and a down link is dashed. It applies to SVG,
+PNG, PDF and SVG sheets; an imported stencil's own artwork is left as it is.
+
+The **Export** menu gives you:
+
+- **Pages** — on a project with more than one page, choose **This page** or
+  **All pages** for every drawing below
+- **Diagram as PNG / SVG** — includes a title block with project, customer,
+  site, ticket, engineer, timestamp, and a status legend; a file per page
+- **Diagram as PDF** — vector; all pages go into one PDF, a page each
+- **Diagram for Visio** and **Diagram for draw.io** — shapes and connectors a
+  colleague can move, every page, with routed links keeping their bends
+- **Interactive HTML page** — one file that opens in any browser, offline: page
+  tabs, drag and zoom, search, and a device's details on a click. It loads
+  nothing from anywhere
+- **Print / save as PDF** — opens the print dialog with the canvas only
+- **Events as CSV** — every state transition with timestamp, object, target,
+  probe type, RTT and the failure text
+- **Availability report (HTML)** — what every check did over the whole
+  recorded history, written to hand to a customer. Open it in a browser and
+  print it to PDF from there. It holds:
+  - tiles: checks reported, up and down at the end, how many had an
+    outage, and wide events;
+  - **wide events**: three or more checks that went down within 90 seconds
+    of one another, with when they were all back. That pattern usually
+    means a shared network path, not the services;
+  - the checks that were down for the whole period;
+  - availability by check, grouped by the first part of a check's name
+    (`PROD · Portal · app:443` is in PROD) with devices last;
+  - each check's timeline, newest first, with how long each state lasted,
+    in your time zone and time format;
+  - checks whose target never resolved, set apart and not counted.
+- **Devices and links**, **Cable schedule**, **Ports**, **VLANs** and **Probe
+  results as CSV** — the pages chosen under **Pages** at the top of the
+  menu: this page, or all of them
+- **Device details for as-builts (CSV)** — one row per device for an as-built
+  document: name, hostname, type, role, vendor, model, serial number, asset
+  tag, software, management IP and every other address, MAC, site, rack and
+  rack unit, stack members, ports in use, VLANs, what it is cabled to with
+  both ports, and its notes. Drawn shapes are left out
+- **As-built workbook (Excel)** — the same device table and the links,
+  ports, VLANs and addresses beside it, as the tabs of one `.xlsx`. The
+  header row is bold and stays in view; text that begins with `=` is kept as
+  text
+- **Validation report (Markdown)** — project metadata, object counts, status
+  summary, the drawings (as images inside the file), the full transition table
+  and the cable schedule
+- **Project as a folder** — `project.corelens` and a readable `project.yaml` in
+  a folder of their own, ready for Git. Unchanged projects write identical
+  files; saved credentials are never included
+- **Project package (.corelens)** — the project, importable elsewhere. With
+  **This page** chosen it is a one-page project of that page and its
+  checks. **With saved credentials** adds the logins this project refers
+  to — and no other project's — still sealed with your vault passphrase
+
+## A report as a PDF
+
+**Export → Report as PDF…** makes a document from one of four templates:
+
+- **Pre-change baseline** — everything as it stands before a change
+- **Post-change verification** — results now, and what changed since the
+  previous validation session and crawl
+- **Monthly health** — availability, response times, what is down, what changed
+- **New-site handover** — drawings, inventory, ports, cables and checks
+
+Each chooses its sections — summary, diagrams, device and port inventory, cable
+schedule, check configuration, results, changes and an appendix — and you can
+switch any of them on or off. Diagrams follow **Pages** in the Export menu.
+Changes need two validation sessions or two crawls to compare.
+
+## Bring in what you already have
+
+These are **Import…** in the top bar, which offers the two side by side.
+
+**A spreadsheet.** **Import… ▸ From a file** reads a CSV or an Excel workbook (`.xlsx`).
+Choose the sheet, check the header row, say whether each row is a device or a
+link, and match each field to a column — the guesses come from the column names
+and every one can be changed. Nothing is added until **Add**. An old `.xls` has
+to be saved as `.xlsx` first.
+
+An inventory kept the way inventories usually are reads as it stands:
+
+- **A heading row per site** — a row with one cell in it, over rows with
+  several — names the site of the devices under it, unless a row gives a site
+  of its own. With more than one site, each site's devices are put down
+  together inside a frame titled with its name.
+- **Connects to** — a column naming the device each row hangs off
+  (`Management device`, `Uplink`, `Connected to`…) becomes a link to that
+  device, whether it is in the same sheet or already on the page.
+- **Rack position** — the lowest rack unit as it is, or the **top rack unit**
+  with a **height**: a 2U device whose top is at 20 is placed in 19–20. With
+  no height in the sheet, the height the device is drawn with is used. `12`,
+  `U12` and `12U` all read as 12.
+
+**NetBox.** The same tab reads a NetBox export saved as JSON or YAML — the API's
+output for devices, cables and IP addresses, in one file or several. Devices
+arrive with role, site, rack and position; cables become links. No token is
+needed: nothing is contacted.
+
+**A drawing.** **Import… ▸ From a drawing** reads Visio (`.vsdx`) and draw.io (`.drawio`)
+files, every page, with addresses, ports, line colours, routed bends and label
+formatting. Lines that join nothing — a bus drawn as a line — are listed, not
+guessed at.
+
+**Another project.** **Import… ▸ From a project** reads a `.corelens` file
+someone exported and lists its pages, with how many devices and links each
+holds. Untick any you don't want, then:
+
+- **Add … to this project** puts the pages after this project's own. A page
+  whose name is taken gets a number (`Core 2`). Every device, link and check
+  gets a new ID of its own, so nothing already here is touched, and the
+  file's checks come with its devices. Stacks come when all their members
+  do, and racks this project has no rack of that name for are added. One
+  **Undo** takes the whole import back. Saved credentials don't come this
+  way.
+- **Open as a separate project** saves and closes this project, then opens
+  the file as a project of its own, the same as **Import project** on the
+  start screen. If the file carries saved credentials, it asks for their
+  passphrase there.
+
+**A saved walk.** **Discover devices → Open SNMP walks…** reads `snmpwalk`
+output saved on another machine, one file per device, as if a crawl had reached
+it over SNMP: identity, serials, addresses, LLDP and CDP neighbours and what is
+plugged in. Walk with `-On` for the most complete result.
+
+**An Nmap scan.** **Ping sweep → Open Nmap XML…** reads a scan saved with
+`nmap -oX` into the sweep's rows.
+
+## Move a project to another machine
+
+Export the `.corelens` package, copy it over, and use **Import project** on the
+start screen, or **Import… ▸ From a project** inside a project to add its pages
+to that one. Diagram, metadata, probes and health rules come across. Event
+history does not — it stays with the machine that recorded it.
+
+**Its workspace goes with it by name.** A package, a folder export and the
+shared folder's copy say which workspace the project was in, whether local
+only held there and whether assistants could use it — and nothing else of
+the workspace: no setting, folder, key or login. Where it is brought in, a
+project joins no workspace until you have chosen one. The workspace of the
+same name is proposed (a new one of that name, if there is none); you can
+pick any other. Joining never makes a project less private than it was: if
+it was local only, the workspace it joins becomes local only, and if
+assistants were kept out, they are kept out of that workspace too. Both are
+said before you confirm, because they hold for every project in that
+workspace. A package from before workspaces says nothing, and goes where
+you put it. Adding a file's pages to an open project makes the same change
+to the open project's workspace, and says so first.
+
+## Share projects through a company folder
+
+A team keeps its projects in one folder every engineer's machine can see —
+a SharePoint library synced through OneDrive, a mapped drive, a Git
+checkout — and each machine opens the same projects from it.
+
+- **Choose the folder once**, under **Settings → Shared projects** on the
+  start screen, or from its **Shared with the team** section. It is this computer's setting; nothing is written there until a
+  project is kept in it.
+- **Keep a project there**: open it and press **Keep in the shared folder**
+  under **Settings → Folders**, or tick it when you create one. The project
+  is written as `project.corelens` with a readable `project.yaml` beside it,
+  in a folder named after it, after every save. **Stop keeping** leaves the
+  files where they are.
+- **Open one from another machine**: the start screen lists every project
+  in the folder. **Open from the shared folder** first asks which
+  workspace it joins, proposing the one of the name its copy carries, then
+  brings it onto this machine under its own id and opens it; from then on
+  it is kept there from this machine too.
+- **Whoever saved last is what everyone opens.** Opening a kept project
+  reads the shared copy first; if a colleague has saved since this machine
+  last did, theirs opens and replaces this machine's copy, and the status
+  line says who saved it and when. If the shared copy is missing, this
+  machine's copy opens and the line says so. A shared copy saved from a
+  workspace that was local only, or kept assistants out, makes this
+  project's workspace here do the same before it is read, whichever copy
+  you keep, and the status line says so.
+- **A lock file says who has a project open.** Opening one a colleague
+  has open shows a banner naming them and the rule: if you both save, the
+  later save wins. It tells you; it does not stop you. A save that replaces
+  a copy newer than the one this machine last saw says whose it replaced.
+  A lock left behind by a laptop that crashed is ignored after three
+  minutes.
+
+Saved logins never go to the shared folder — they stay in each machine's
+own vault, and the project refers to them by id. Event history and probe
+samples stay on the machine that recorded them.
+
+## Settings: the application's and each project's
+
+Settings are kept in two places, by whose they are.
+
+- **The application's** are on the start screen, behind the **Settings**
+  button at the top right: **Display** (interface size, the wheel, reduce
+  motion, high contrast, times), **Terminal**, **Updates**, **Shared
+  projects**, **Saved credentials** (the vault's passphrase and lock, and
+  whether this computer opens it by itself) and **AI** (the chat on or off,
+  providers and models, letting an AI assistant use Corelens through MCP,
+  each workspace's local-only and assistant switches, how long records are
+  kept, and the log) and **Session engines** (see below). A documents folder is chosen inside a project, for
+  that project or its workspace. The providers are shown one at a time: choose one under
+  **Provider**, and each name there says whether its key is kept. Under
+  **Use with an AI assistant (MCP)**, once the switch is on, choose your
+  assistant under **Your assistant** — Claude Code, Claude Desktop, GitHub
+  Copilot in VS Code (one entry for a chat on its Local agent and one for
+  a chat on the Copilot CLI agent, which read different files), the Copilot
+  CLI, Copilot in Visual Studio or JetBrains, the ChatGPT desktop app or Codex, Cursor, Windsurf, Gemini CLI,
+  or any other client that runs local MCP servers — and Corelens shows the
+  one command or configuration entry it needs, with **Copy**. Every one
+  starts this program with `--mcp`; what the assistant is then given
+  reaches the company behind it, under its terms.
+  They are this computer's, whichever project is open. **Back to projects**
+  returns to the list.
+- **A project's** are under **Settings** on the rail once it is open:
+  its **Logins**, **Folders**, **SFTP server**, **Meraki**, **Saved logins**,
+  **SSH host keys**, and **AI in this project** (its documents folder, what
+  assistants asked in it, its configuration changes, and clearing its chat).
+  Another project never sees them.
+
+### Session engines: the Rust session engine, off unless you turn it on
+
+**Settings → Session engines** (the application's Settings, on the start
+screen) decides what carries a collection's sessions to each device. The
+Python collector carries every session unless you choose otherwise.
+
+- At the top is **Let me use the Rust session engine**, off by default.
+  Off, every kind of device uses the Python collector, the engine per kind
+  of device cannot be changed, and the Collect form does not offer a
+  comparison. It is a setting of this computer, turned on only by your
+  click: no assistant, import or project can turn it on.
+- On, choose the engine for each kind of device in the list below it, and
+  the Collect form offers **Compare the two session engines on this run**.
+  Ticked for one run, every device gets two logins, one after the other:
+  the collection's own, then a second through the other engine sending the
+  same commands. A change of the switch applies to the next collection; no
+  restart is needed.
+- Turned off again, every kind of device goes back to the Python collector
+  at the next collection. Your choices per kind of device are kept for when
+  you turn it on again.
+- **Compare period** lists, per kind of device, the runs that compared the
+  two engines. It stays readable, with **Export** and **Clear**, whether the
+  switch is on or off.
+
+For scripted starts, starting Corelens with the environment variable
+`CORELENS_SESSION_ENGINE=choose` turns the switch on as well, and
+`CORELENS_SESSION_ENGINE=rust` also puts every kind of device on the Rust
+engine. The switch then shows on and says the start-up variable set it.
+
+When a newer release is found while a project is open, the top bar's
+**Update to …** saves and closes the project and opens the start screen's
+Settings at **Updates**, where it is installed.
+
+## Keep Corelens up to date
+
+Corelens never looks for a new version on its own. When you want to know,
+press **Settings** on the start screen, then **Check for updates** under
+**Updates**. That
+sends one request to the publisher's update address, `updates.ritajit.com`,
+for the newest release's manifest — it carries this computer's address and
+the updater's name, and nothing about you, your projects or your network —
+and the line beside the button then says one of three things: you have the
+latest version, a newer one is available, or why the update address could
+not be reached.
+
+A newer version shows its date and, under **What changed**, its release
+notes. **Install and restart** downloads it, checks its signature against
+the key built into Corelens, runs the installer and starts the new version.
+The installer is kept where only a copy of Corelens can fetch it. If the
+download is refused, this copy is no longer let in: ask the publisher for
+the installer and install it by hand once.
+Windows asks for an administrator's approval, as it did when you first
+installed; a download whose signature does not match is refused and says so.
+Save your work before you press it.
+
+**Check automatically when Corelens starts** is off until you tick it. With
+it on, that one request goes out each time the app starts; a newer release
+is then announced by an **Update to …** button in the top bar, which opens
+this page. If the check fails quietly — a machine with no route out, say —
+nothing is announced, and this page says why if you look. Untick it and
+Corelens goes back to contacting nobody.
+
+## AI chat: turning it on, and what a question sends
+
+**Ask AI**, at the bottom right of a project's window (or Ctrl+Shift+A),
+opens a chat about the project that is open. It reads the project, your
+documents and, with read-only commands, your devices, and answers from what
+it found. A change to a device is only ever proposed, for you to approve.
+The chat works in the installed app only.
+
+It is off until you turn it on. Until then Corelens makes no request to any
+AI provider: no model list, no test, no question.
+
+1. On the start screen press **Settings**, then **AI**. These are the
+   application's settings, the same for every project.
+2. Under **AI providers**, set up the provider you want (the next section
+   says how).
+3. Under **AI chat in Corelens**, choose it as the **Provider** and tick
+   **Turn on AI chat in Corelens**.
+
+Corelens asks first. The question names where your questions will go and
+lists what a question carries; the chat is turned on only when you press
+**Agree and turn on**. It asks again when you choose another provider while
+the chat is on (**Agree and switch**), and before the first question after
+the provider's address changed (**Agree and send**). **Cancel** leaves
+everything as it was.
+
+What a question sends to the provider: what you typed, the conversation
+kept for the open project, Corelens's own instructions and list of tools,
+and what the tools read for it. The tools can read the project's name,
+customer, site and ticket, device names, addresses, serial numbers and
+notes, findings and diagnosis reports, configurations, command output, and
+the text of your documents. The passwords, keys, SNMP communities and hashes
+Corelens recognises are removed first, and so is every secret saved in the
+vault wherever it appears. A secret Corelens cannot recognise, such as a
+password typed into a note, can be sent. Nothing goes to Ritaj LLC.
+
+**Using the chat.** Type a question and press Enter; Shift+Enter starts a
+new line. The answer streams in, with each tool it uses shown as it runs.
+**Stop** ends the answer, and withdraws anything it was waiting on you to
+approve. Right-click a device and choose **Ask AI and diagnose**, then
+**Ask AI about this device**; right-click a link and choose **Ask AI about
+this link**. A finding's **Ask AI about this** does the same. The question
+then starts with what it is about, and **Ask without this** drops that. The panel floats over the
+diagram; **Dock to the right** pins it beside the diagram, **Float** lets it
+go again, and **Close to the button** folds it away.
+
+**The conversation belongs to the project.** It is still there when the
+project is opened again, and it goes with your next question to whichever
+provider is chosen then. Under **Retention and logging**, **Keep chat
+conversations** keeps it 30, 90 (the default) or 365 days, and **Clear all
+chats** removes every project's. A project's own **Settings** → **AI in
+this project** has **Clear this project’s chat**.
+
+**Changes wait for you.** When the chat wants to change a device it
+proposes the change, and the approval dialog opens over the window, with
+**Open approval** in the chat if you closed it. The dialog shows the
+commands as they will be entered, the predicted difference against the
+running configuration, the risk and the rollback. A line that could cut
+the device off or restart it needs the device's name typed before
+**Approve** works. **Deny** refuses it. Saving the configuration is always
+a proposal of its own. A proposal not decided in time counts as denied:
+**A proposal waits** sets how long, 10 minutes unless you choose otherwise.
+Every proposal and what became of it is kept under the project's
+**Settings** → **AI in this project** → **Configuration changes**, which
+exports with **Export as Markdown…** or **Export as CSV…**.
+
+## Investigations: how the chat or an assistant reaches a device
+
+Reading the project needs no approval. Reaching a device does. Before the
+chat, or an assistant connected through MCP, may run a show command or a
+diagnosis on a device, it proposes an investigation, and Corelens asks you:
+**Let an assistant investigate?** The dialog shows who is asking, the
+complaint, every device it may contact and its command budget.
+
+- Only show commands and read-only diagnostics are sent, and only to those
+  devices. Nothing is configured.
+- Neither the devices nor the budget can grow without a new proposal. When
+  the budget is used, nothing more is sent.
+- An investigation ends when it is closed, or after 30 minutes unused.
+- **Approve** or **Deny**; **Note (optional)** keeps a word with your
+  decision. A proposal not decided within the time set under
+  **A proposal waits** counts as denied.
+
+**Live session.** When you are working through a problem with the chat and
+do not want to be asked each time, open the project's **Settings** → **AI
+in this project** → **Live session**, tick the devices, set the minutes (1
+to 480) and press **Start live session**. For that time an investigation
+whose devices are all among those ticked starts without asking you; any
+other still asks. The top bar shows the time left, with **Stop**. When it
+ends, the investigations it started end with it.
+
+**Investigations**, under the live session, lists this project's: their
+state, how many commands each used, and what the chat's answers in it cost
+where the price is known. Your own work in the window, such as a crawl, a
+backup or Diagnose, needs none of this.
+
+## AI providers, models and what an answer costs
+
+Under **Settings** → **AI** → **AI providers**, choose a provider under
+**Provider** to set it up. Each name there says whether its key is kept.
+Keys can be kept before the chat is turned on; nothing is sent until it is.
+
+- **Anthropic.** Copy an API key from the Claude Console and press
+  **Paste key from the clipboard**. Corelens reads the clipboard, keeps the
+  key in the system keychain and empties the clipboard. The key never appears on
+  the page, in a log or in an export. A key scoped to the whole organization
+  needs **Workspace ID (optional)**, which starts `wrkspc_`.
+- **OpenAI.** The same, with a key from OpenAI. For a compatible server set
+  its **Base URL** and, under **API**, choose
+  **Chat Completions (compatible servers)** where the server has no
+  **Responses (OpenAI)**.
+- **Ollama.** No key. Its **Base URL** is `http://localhost:11434`, this
+  computer, unless you change it. The chat needs a model that can call
+  tools, such as `qwen3`, `llama3.1`, `mistral-small3.1` or `gpt-oss`;
+  **Refresh models** says which of yours cannot.
+- **Snowflake Cortex.** Type the **Snowflake account** identifier
+  (`orgname-accountname`), then paste a programmatic access token as you
+  would a key. The token's user needs a default role granted
+  `SNOWFLAKE.CORTEX_USER`. Tools work on Cortex's Claude and OpenAI models.
+  **Plan library (optional)** names a Cortex Search service over your own
+  cutover plans and runbooks, which the chat can search there and follow
+  when it writes a new plan.
+
+**Model** lists the models a provider is known to offer, and after
+**Refresh models** the ones it lists; **Another model ID…** takes one typed
+by hand. **Test connection** asks the provider for its models and says
+whether the chosen one is among them. **Show last request** shows the last
+call made to that provider (a question, the model list or a test): the
+address, the headers with the key shown as `<redacted>`, the body as sent,
+the status and the answer. **Forget key** removes a kept key from the
+keychain. Test connection and Refresh models send the key to the
+provider's address and nothing of your project; they are not asked about
+first.
+
+**Limits.** One answer may use at most 15 tools; past that the model is
+told to answer with what it has. A tool's output longer than 12,000
+characters is cut before it is sent, its beginning and end kept and the cut
+said. A request a provider turns away as busy or too frequent is tried
+twice more by itself before the error is shown.
+
+**What an answer costs.** The line at the top of the chat shows the tokens
+of the last answer and of the whole conversation, as the provider counted
+them, with the tokens read from the provider's cache shown apart. With
+Anthropic, Corelens turns on prompt caching, so the instructions, the tools
+and the conversation so far are read back from the cache on the next round
+and the next question, which costs less. The cost is worked out at
+Anthropic's list prices built into this version of Corelens, cache writes
+and reads at their own rates; your bill can differ, for example with a
+discount or a price changed since. A model on this computer through Ollama
+costs nothing. For OpenAI, Snowflake and a model whose price Corelens does
+not know, it says **price not known** rather than guess, and the
+conversation's total is shown only when every answer in it was priced.
+
+## Local only
+
+Tick **Local only for every workspace: questions go only to Ollama on this computer**, under
+**AI chat in Corelens**, and while it is on Corelens sends no question to
+Anthropic, OpenAI or Snowflake, nor to an Ollama at another address,
+whatever else is set. The chat, the model lists and Test connection are all
+held to it.
+
+- Ticking it moves the chat to Ollama, and moves Ollama's address back to
+  this computer where it was set to another machine. As with any change of
+  provider, the first question after it asks before it is sent.
+- While it is on, no other provider can be chosen, and Ollama's address
+  cannot be set to another machine.
+- It also turns the AI bridge off. The bridge stops listening,
+  **Let AI assistants use Corelens** cannot be turned on, and an assistant that
+  calls Corelens is refused with the reason and how to turn local only off.
+  Nothing Corelens holds reaches an outside assistant while it is on.
+- Turning local only off brings the bridge back if its own switch was on,
+  and lets you choose another provider again.
+- A workspace has its own pair of switches. Open a project of it and go to
+  **Settings** → **AI in this project**: the part headed This workspace has two
+  switches, Local only for this workspace and Let assistants use Corelens in
+  this workspace. **Settings** → **AI** → **Each workspace** on the start
+  screen lists the same two for every workspace. Local only is on in a
+  workspace where its switch or this computer's is on, and while this
+  computer's is on the workspace's controls are held and say so. An
+  assistant can use a project only where its workspace lets assistants in
+  (off for a new workspace), the bridge is on, and local only is off. See
+  *Workspaces*.
+- Each time it is turned on or off is a row in the AI record, listed with
+  every project's activity under **What assistants have asked**.
+
+With local only on and Ollama running on this computer, a question, the
+documents the chat reads and what it reads from your devices stay on this
+computer. Diagnose uses no AI provider at all, so it is the same either way.
+
+## Connect an AI assistant (MCP)
+
+An AI assistant on this computer, such as Claude Code, Claude Desktop,
+GitHub Copilot, ChatGPT or Codex, Cursor, Windsurf, Gemini CLI or any other
+that runs local MCP servers, can use Corelens's tools on the project open
+in the window. The assistant never connects to a device: Corelens does,
+over this computer's connection, with the device's saved login, and gives
+the assistant only what it read, with the secrets it recognises removed.
+A change it proposes waits in the approval dialog like the chat's, and a
+device is reached only inside an investigation you approved.
+
+1. Under **Settings** → **AI** → **Use with an AI assistant (MCP)**, tick
+   **Let AI assistants use Corelens**. Corelens asks first, saying what an
+   assistant is given and that the assistant passes it on to its own AI
+   provider; press **Allow**.
+2. Under **Your assistant**, choose yours. Corelens shows the one command
+   or configuration entry it needs and where it goes; press **Copy**.
+3. Start the assistant. It runs this program with `--mcp`, which connects
+   to the running Corelens through a local pipe or socket that only your
+   account on this computer can use. Nothing listens on the network.
+
+Corelens has to be running, with the project open, for the assistant to
+use it. What the assistant is given goes to the company behind it under
+that app's terms, which Corelens does not control. Local only turns the
+bridge off (see Local only).
+
+Each project's **Settings** → **AI in this project** → **What assistants
+have asked** lists every call made in it, newest first, with exactly what
+Corelens returned. It is kept on this computer only, never in an export or
+the shared folder. **Export change record…** saves it, and **Clear**
+deletes it. **Keep what AI was given and changed**, under **Retention and
+logging**, keeps these records 30, 90 (the default) or 365 days.
+
+## Diagnose network
+
+**Diagnose** in the top bar runs a read-only sweep of the devices you choose
+with rules built into Corelens, says what is wrong and why it thinks so,
+and attaches a fix plan for you to approve step by step. It uses no AI
+provider. Corelens logs in with each device's saved login and only reads.
+
+You can also right-click a device and choose **Ask AI and diagnose**, then
+**Diagnose this device**, or with two devices selected **Diagnose the path
+between these two**; a link has **Diagnose this link**, and the device
+inspector has a **Diagnose** button.
+
+**What to diagnose**: **The whole project**, **One site**, **The selected
+devices**, or **The path between two endpoints**. For a path, give **From
+(device or address)** and **To (device or address)**, and a TCP port for
+the firewalls' policy (443 if empty). Where the project has a collection
+run (Discover with the Corelens collector), the devices asked are the path
+Corelens models over that run, each routing hop and the switches after it
+in order, and every equal-cost branch as well; a path that stops short is
+kept, since where it stops is the point. Without a run, or where the
+modeled path leaves the diagram, it follows the drawn links and says why.
+
+**Depth.** Automatic, the default, asks each device its platform's quick
+checks first and then, only where those name no cause with confidence, the
+commands that bear on the causes still open, and the whole playbook only
+when that settles nothing. **Quick** asks the quick checks only. Full
+also reads logs, optics, PoE, ARP and configuration drift.
+
+- **At most this many commands per device** caps what is sent; commands
+  past it are not sent and the report lists them as not asked.
+- **What will be asked** lists, per platform, every command a run may send,
+  in order. Nothing else is sent.
+- **Focus on** calls on chosen specialists alone, each asking only the
+  commands its checks read: VPN; firewall policy and NAT; VXLAN EVPN;
+  routing; gateways and addressing; switching and spanning tree; wireless;
+  AAA and services; platform health, software and configuration. None
+  ticked means all of them.
+- **What do you see? (optional)** takes the complaint in your own words,
+  such as "floor 2 gets no IP". It weights the causes; leave it empty
+  rather than guess.
+
+**Run diagnosis** starts it. Each device shows waiting, reading, read, or
+not reached and why. **Stop** ends it early: what was read is judged, and
+the rest is listed as not checked.
+
+The report has a **Summary**, the **Likely root causes** ranked with a
+confidence, their supporting evidence and what was ruled out, the **Fix
+plan**, the **Findings** with each device's own lines as evidence (secrets
+removed), **What passed**, **What could not be checked** and why, and
+**Since the previous run**. **What was considered for this complaint** and
+the stages of how it went show which causes were open, found or ruled out.
+For a path, each hop is shown and the first one where it breaks is marked.
+A report names the playbooks it was judged by.
+
+**The fix plan waits for you.** Each step with commands is proposed and
+waits; nothing of it is sent before you approve it. **Review fix plan**
+opens the first waiting step in the approval dialog, and deciding it goes
+on to the next. A step not decided in time counts as denied, and **Propose
+again** proposes it afresh. A step whose values did not come from the
+device in a shape Corelens will put into a command is left for you to do by
+hand.
+
+**Keep as a pattern…** remembers a cause and its fix for a complaint, so the
+next diagnosis of a complaint like it favours that cause; **Seen before:
+patterns you kept** then says whether it was found again. In another
+customer's project only the kind of cause is shown, never the complaint's
+words. **Export Markdown** and **Export PDF** save the report, **Ask AI to
+explain** opens the chat with a question about it for you to send,
+**Earlier diagnoses** lists the project's past runs, and **New diagnosis**
+starts another.
+
+Playbooks exist for Cisco IOS and IOS-XE, Cisco NX-OS, Cisco ASA, Aruba
+AOS-CX, Juniper Junos, FortiGate (FortiOS) and Palo Alto (PAN-OS). They are
+written from each vendor's command reference and have not all met a real
+device yet. Reports are kept in the project's database on this computer,
+are deleted with the project, and are pruned with **Keep what AI was given
+and changed**.
+
+## Your documents and runbooks
+
+The chat, on any provider, can search your own documents before it
+answers: designs, IP plans, MOPs, runbooks, standards and vendor guides, in
+Word, Excel, PowerPoint, PDF, Markdown or text. Corelens reads them on this
+computer and never writes to their folders. Nothing is uploaded or copied
+anywhere by Corelens, and nothing is trained. What the model asks for (the
+sections a search finds, a document it reads, the documents' names) is sent
+to the provider like any other tool result, after the same redaction.
+With local only on, it stays on this computer.
+
+There are two folders, each set with **Choose…**:
+
+- **This project's documents folder**, under the project's **Settings** →
+  **AI in this project** → **Documents**: the project's own design,
+  runbooks and plans. It is searched first.
+- **This workspace's documents folder**, under the project's **Settings**
+  → **AI in this project** → **Documents**: templates, standards, vendor
+  guides and earlier plans every project of the workspace can use. It
+  belongs to the workspace, so one customer's documents are never searched
+  from another customer's project, and a project moved to another workspace
+  uses that workspace's folder.
+
+Sub-folders are read too. A document is read again only when it changes,
+and **Read again** reads the folders now. The list under them shows what
+was found: which documents are runbooks, a PDF that is a copy of the Word
+file beside it (only the Word file is read), and a file that could not be
+read and why. A scanned PDF has no text to read.
+
+**Runbooks.** A document is a runbook when it has Part headings, such as
+"Part A", "Phase 2" or "Window 1", with numbered steps under them, and
+commands set in a fixed-width font or a code block. **Runbooks**, the page
+button in the chat panel, lists each runbook's Parts and how far each has
+got. **Start** and **Continue** ask the chat to run that Part, and you can
+also type it, as in "start Window 1 Part A". The chat then works one step
+at a time, in order:
+
+- a check step runs its read-only commands on the device the step names
+  and compares the output with the step's expected lines;
+- a configuration step is proposed exactly as written, for you to approve.
+  It never changes, adds to or fills in a value; a placeholder stops it and
+  it asks;
+- a step to run by hand, such as a ping, a clear or work on a controller,
+  waits for you to say it is done.
+
+Each step's outcome is recorded in the project. A failed check or change
+stops the Part, and the chat gives the Part's rollback and waits. **Start
+over** clears a Part's record. A Part with more steps than one answer's 15
+tools allow stops at the end of a step and says where it is; **Continue**
+carries on from the next step not done.
+
+## The welcome and the guided tours
+
+**The welcome.** The first time Corelens starts on a computer it shows a
+short welcome, in steps: what Corelens does, where this computer keeps
+your work (the folder is named on the screen) and the only things that can
+leave it, how logins are kept, and that AI is off until you agree to it.
+In the copy that checks for updates itself, a last step asks whether to
+check when Corelens starts; **Check for updates when Corelens starts**
+begins unticked, and only **Finish** with it ticked turns the check on.
+**Skip**, **Finish** and Escape all mark the welcome as seen, so it does not
+come back by itself. **Show the welcome again** in Help, and on the project
+screen, opens it from the start.
+
+**The first-crawl tour.** A project made with **Map a network** comes with
+a tour of its first crawl: say where to start, give it a login, run it,
+choose what to draw and draw the diagram. It is a strip over the project,
+and each step is ticked off by what you have done, not by pressing a
+button; it starts nothing itself, and nothing reaches a device until you
+press **Discover**. **Hide the tour** puts it away. The guided samples have
+a tour of their own.
+
+**Show the tour again** in Help starts the open project's tour from its
+first step. On a project with no tour it starts the first-crawl tour and
+opens Discover. It needs a project to be open.
+
+## The licence
+
+Corelens Desktop AI is commercial software, licensed by Ritaj LLC, and
+checks its licence on this computer, with no network call.
+
+- **A trial.** Without a licence file it runs as a 14-day trial. The
+  top bar says how many days are left.
+- **One computer per licence.** Each licence is issued for one computer
+  and works only there. A purchase of five seats is five licences, one for
+  each computer, and a licence cannot be moved by copying its file. A new
+  computer needs a new licence from your supplier, and so does a Windows or
+  Linux computer whose system is installed again, or a Windows computer
+  whose main board is replaced. A Mac keeps its request code when macOS is
+  reinstalled or the Mac is erased, since the code comes from the Mac's
+  hardware UUID, so its licence keeps working; a Mac given away keeps it
+  too. On Linux the code comes from `/etc/machine-id`, and a computer
+  copied from a disk image or a virtual machine template whose
+  `machine-id` was not reset has the same code as the one it was copied
+  from; reset it (`systemd-machine-id-setup` on a copy whose
+  `/etc/machine-id` is emptied) before asking for its licence.
+- **Getting a licence.** **Settings** → **Licence** on the start screen
+  shows **This computer’s request code**, six groups of characters with a
+  dash between them.
+  1. Press **Copy** and paste the code into an email to your supplier, or
+     type a label such as *Office laptop* and press **Save request file…**
+     to save a small file with the code, the version of Corelens, the date
+     and the label, and send that file instead.
+  2. Your supplier sends back a licence file (`.lic`) for that computer.
+  3. Press **Load licence…** and choose it. Corelens checks it on this
+     computer, with no network call.
+
+  The last character of the code checks the others, so a code typed wrongly
+  is caught before a licence is made for it. Corelens never sends the code
+  anywhere; you do. If Corelens cannot read the identifier this computer is
+  known by, the page says so, shows no code and says what to do: on Linux,
+  `systemd-machine-id-setup` (or `dbus-uuidgen --ensure` without systemd),
+  run as root, makes one, and where `/etc/machine-id` is made afresh at each
+  start because it is not kept on disk, `systemd-machine-id-setup --commit`
+  keeps it. Otherwise ask your supplier. No licence can be issued for the
+  computer until it has one.
+- **A licence file.** **Settings** → **Licence** shows the standing. A
+  licence file names who it is for, the computer it is for, its seats, its
+  expiry and its features. A fortnight before it expires the top bar says
+  so, and loading its renewal replaces it.
+- **When a licence is refused.** The page says why: it was issued for
+  another computer, it is of an older kind that is not tied to a computer,
+  its signature does not match (it was changed after it was issued), or it
+  has expired. Corelens checks the licence and the computer again every
+  hour, so a licence file copied from another computer stops working at
+  the next check.
+- **Read-only.** When the trial or the licence ends, Corelens becomes
+  read-only, and says so. What keeps working: opening projects, drawing and
+  viewing them, exports and reports, saved credentials, settings, and
+  loading a licence. Nothing is hidden or deleted. What waits for a
+  licence: new collection runs, crawls and backups, the assistant's chat
+  and its tools that reach a device or propose a change, diagnoses that
+  contact devices, approving an investigation, starting a live session, and
+  proposing, approving or applying changes to devices.
+- **The clock.** If this computer's clock is more than a day behind a time
+  Corelens has already seen, the later time is used, and the page says so.
+
+## The ledger
+
+Every change, every decision on one and every call an assistant made is
+a record in a ledger on this computer. It is made of chains, one for each
+project and one for the application itself, and each record carries a hash
+that covers the record before it, so a record that is altered, removed or
+moved breaks the chain at that point. At checkpoints each chain is signed
+with a key that is made when the vault is first unlocked and kept sealed in
+the system's keychain.
+
+- **Where.** Under **Settings** → **Audit**, in a project's Settings and in
+  the application's. It shows the ledger at one of three scopes: **This
+  project** (the project's chain), **Workspace** (every project of a
+  workspace and the application's records that name them) and **The
+  application** (the application's own chain). Its records are listed
+  newest first and narrowed by **Kind**, **Device**, **From** and **To**.
+  **Verify** checks the chains; **Export ledger (JSON lines)…** saves them
+  with each record's content, hashes and signatures, to keep elsewhere;
+  **Export records (CSV)…** saves the records listed for a spreadsheet;
+  and, for a project, **Change record (Markdown)…** saves every proposed
+  change, its decision and what happened.
+- **A workspace's ledger.** Exported at the **Workspace** scope, or offered
+  by **Save the workspace’s ledger** before a workspace is deleted, it is one
+  signed file holding every project's chain and the application's records
+  that name them. It holds output read from devices. Another workspace's
+  name, or its project's, is replaced wherever a record shown names it, and
+  the application's records that name nothing of this workspace are in the
+  file without their content, their hashes kept, so the chains still
+  verify. The file says which records were left out or redacted, and a
+  changed one is named when it is checked.
+- **Keep.** The ledger is kept for as long as
+  **Keep what AI was given and changed** says
+  (30, 90 or 365 days). Records older than that are removed
+  from the start of a chain, only while the vault is unlocked, and the
+  chain then holds a signed record saying how many went. That gap is
+  declared, and the chain still verifies.
+- **Deleting a project.** Its records keep their numbers and hashes, and
+  what each record said is erased. The application's chain gets a signed
+  record naming the project's chain, how many records it had and its last
+  hash. The delete dialog offers to export the project's records first;
+  deleting a workspace offers its ledger as one file.
+- **Checking it elsewhere.** Run
+  `corelens-desktop-ai --verify-audit <file> --key <fingerprint>`, with
+  `--key` once for each key. Without a key the answer is never that a chain
+  holds. On Windows use the Command Prompt's `start /wait` form shown beside
+  **Verify**, and `echo %errorlevel%`, which is 0 only when every chain
+  holds.
+- **What it shows, and what it does not.** A changed or removed record, or
+  records cut off a chain's end, show to someone who holds the key's
+  fingerprint from before. It proves nothing against the person who holds the
+  computer, who also holds the signing key: they can sign a rewritten
+  chain. The whole database put back to an earlier state agrees with itself;
+  only a copy kept elsewhere, such as an earlier export, shows that.
+  Discarding the vault destroys the signing key; the next key is made with a
+  record saying which key it replaces, and a checker sees that change as
+  declared only when it pins a key it trusts. Note the fingerprint
+  somewhere other than this computer.
+
+### Forwarding the ledger to your syslog server
+
+A project's ledger can be copied, as it is written, to one syslog server you
+name, so a copy is kept off this computer. It is off until you turn it on, in
+the project's Settings → Audit under **Forward to your syslog server**, and it
+is set for each project on its own.
+
+- **What is sent.** Every record the project's ledger gains after you turn it
+  on, and nothing from before: the first record sent is the one saying
+  forwarding was turned on. Each goes as an RFC 5424 message holding the
+  record as the ledger keeps it: its number, time, kind, actor, its hash, the
+  hash before it and its content, which had secrets removed before it was
+  written. Nothing else is read or added, and no device is contacted. A
+  record too long for the transport is sent without its content, its hashes
+  kept; an erased content goes as erased. The app's own chain, which names
+  other projects and workspaces, is never sent.
+- **How.** Over TLS (the default), plain TCP or UDP. With TLS the server's
+  certificate and name are always checked, against the system's trusted
+  certificates and a CA certificate you may paste for a private CA; there is
+  no way to turn that check off. Only the certificates in what you paste are
+  kept, and a pasted private key is refused. TCP and UDP cross the network
+  unencrypted.
+- **When the server is away.** The records wait in the ledger and are sent in
+  order when it answers again. Syslog has no acknowledgement, so a record
+  counts as sent once the connection takes it; after a connection resets,
+  what it carried is sent again, so the server may see a record twice and
+  can tell by its number and hash. Over UDP a record sent while nothing
+  listens is lost. Each record carries its number and the hash before it, so
+  the server can see a gap, and an export of the ledger fills it.
+- **Off again.** **Turn off** stops the next record at once; what has not been sent by
+  then is not sent. Turning it on again sends from then on.
+- **Local only keeps the ledger here.** Forwarding cannot be turned on while
+  local only is on for this computer or the project's workspace, and local
+  only coming on (either switch, or the project moved into a local-only
+  workspace) turns it off and says so on the page. Nothing written while
+  local only is on is ever sent.
+- **Read-only.** Forwarding copies records already kept, as an export does,
+  so it carries on while the app is read-only.
+
+## When something goes wrong
+
+**Corelens's log.** Corelens writes what happened, never what was said: an
+event such as the bridge starting or a change being pushed, without a
+prompt, a reply, a command's output, a configuration or a secret. It is
+`logs/corelens.log` in the data folder, at most five files of 10 MB each:
+
+- Windows: `%LOCALAPPDATA%\Corelens Desktop AI\logs\`
+- Mac: `~/Library/Application Support/Corelens Desktop AI/logs/`
+
+**Settings** → **AI** → **Retention and logging** → **Log** shows its size
+and folder. **Verbose AI logging** adds a line for each tool call and
+provider request (names, sizes and timings) and turns itself off after 24
+hours.
+
+**A diagnostic of a discovery run.** When discovery does something you did
+not expect from a device, tick **Keep a diagnostic of this run** in
+Discover before you run it again. It writes one folder: a debug log of
+every command, login and decision with its timing, beside every reply
+with passwords, communities and secrets removed. The line under the run
+names the folder. It is never a backup.
+
+**A crash.** If Corelens stops with an error, a crash report is written in
+the data folder's `crash` folder (the newest 20 are kept), and the next start
+shows a banner: **Corelens closed unexpectedly**. It says the report was
+written on this computer and has not been sent anywhere. **View**, **Copy for
+an email…** and **Save as…** show the report as it will be passed on;
+**Delete** removes it, and **Not now** puts the banner away. A report holds
+the version, edition and system, where the error happened, the call stack
+and the last lines of the log, with secrets removed and quoted text left out.
+
+**A problem report.** **Make a problem report…** in Help does the same for
+no crash: the version, edition and system, the names of this computer's
+settings without their values, the last lines of the log and the newest
+crash reports. **Mask addresses and names** is on when it opens: IP and MAC
+addresses and the open project's device names become placeholders that stay
+the same through the report. Read it through, then **Copy for an email**
+or **Save as…**; nothing is uploaded. Turn the mask off only for someone
+inside your organisation.
+
+**A diagnostic bundle.** **Export diagnostic bundle…**, in Help and in the
+application's Settings, makes one `.zip` of the log, the crash reports, the
+version and system, and this computer's settings. It lists each file and what
+was taken out, nothing is included from a project, a saved login or a
+device's output, and you choose where **Save…** puts it. Nothing is sent.
+**Open the log folder** in Help shows the log in the system's file manager.
+
+**What to send, and what never to send.** Describe the problem on the
+publisher's page,
+https://github.com/Ritaj-LLC/corelens-desktop-ai-public/issues, with the
+version (the ⋯ menu → About), Windows or Mac, and what you did, expected
+and saw. Issues there are public, so:
+
+- never put a password, an API key, a vault passphrase, a configuration, or
+  your real addresses, hostnames or serial numbers in an issue; an
+  invented example (`192.0.2.10`, `core-1.example.com`) shows the problem
+  as well;
+- never attach the log, a crash or problem report, a diagnostic bundle or a
+  diagnostic folder to an issue. Each has its secrets removed but is still
+  your devices talking: a report you send can contain device addresses and
+  names unless you masked them, and a masked one still shows how your
+  network behaved. Say that you have one and ask how to send it privately,
+  and read it through before you send it. Ritaj LLC uses a report it
+  receives only to fix the problem and deletes it when that is done;
+- never send the data folder, its database or an exported project: they
+  hold your whole work, and the database holds the vault.
+
+**Common problems.**
+
+- *Discovery needs the installed app.* A browser cannot open SSH or send
+  ICMP.
+- *On an Intel Mac the collector says it cannot run.* Choose the Classic
+  crawler under Discover's Advanced step.
+- *On a Mac the collector could not start*, in a build that is not
+  notarized: remove macOS's quarantine mark from the installed app once,
+  in Terminal, with
+  `xattr -dr com.apple.quarantine "/Applications/Corelens Desktop AI.app"`.
+- *An assistant says Corelens is not running or the bridge is off.* Start
+  Corelens, open the project, and check **Let AI assistants use Corelens**;
+  if it says local only is on, turn local only off first.
+- *The chat says it is off.* Turn it on under **Settings** → **AI**.
+- *Ollama is not answering.* Start Ollama on this computer; with local only
+  on, its address must be this computer.
+- *A vault passphrase is forgotten.* There is no recovery:
+  **Forgot the passphrase — start again** discards the saved logins, which are then
+  typed again.
+- *An update's download is refused.* Ask the publisher for the installer
+  and install it by hand once.
+
+## Install for a whole organization
+
+The Windows installer installs for every user of the machine, in
+`C:\Program Files\Corelens Desktop AI`, and needs an administrator. From an
+elevated prompt it installs without questions:
+
+```
+Corelens-Desktop-AI_<version>_x64-setup.exe /S
+```
+
+`/P` shows progress only, `/NS` makes no Start menu or desktop shortcut,
+and `/D=<folder>`, last on the line and unquoted, chooses another folder. The uninstaller,
+`uninstall.exe` in the installation folder, takes `/S` as well.
+
+Each person's data is their own and stays when Corelens is uninstalled:
+
+- `%LOCALAPPDATA%\Corelens Desktop AI`: the database (projects, the
+  encrypted vault, the AI records), the log and discovery diagnostics;
+- `%LOCALAPPDATA%\com.ritajit.corelens-desktop-ai`: the window's own
+  storage;
+- Windows Credential Manager, under *Corelens Desktop AI*: AI provider
+  keys, and the vault's key only if that person ticked
+  **Open by itself on this computer**.
+
+The uninstaller's option to delete the application data removes the
+window's storage only, not the database; a silent uninstall removes
+neither. Delete those folders and entries to remove everything.
+
+What Corelens contacts: the devices people point it at; the publisher's
+update address, `updates.ritajit.com`, only when someone checks for
+updates (the check at start is off until each person turns it on), and
+GitHub, where the installer is downloaded from, only when someone installs
+an update; and an AI provider, only once someone has set one up and uses
+it.
+Installing contacts `go.microsoft.com` only where WebView2 is missing.
