@@ -930,8 +930,8 @@ holds hosts on your own segment. For a subnet you reach through a router, the
 *MAC address* and *Manufacturer* columns stay empty. That's the correct
 answer, not a fault.
 
-The router knows those MACs, so after a sweep you can ask it. Under **MAC
-addresses behind a router** above the results:
+The router knows those MACs, so after a sweep you can ask it. Under **With a
+saved SNMP credential** above the results:
 
 1. Pick an **SNMP credential**. Only credentials saved in the vault are
    offered, and the vault must be unlocked.
@@ -947,6 +947,27 @@ credential and press the button. The sweep itself never uses credentials.
 
 This uses the same SNMP credentials as discovery, v2c or v3, and reads the
 standard ARP table that routers and firewalls publish over SNMP.
+
+### What a host is, over SNMP
+
+The same credential can ask the ticked hosts what they are. Under **With a
+saved SNMP credential**, pick the credential and choose **Identify the N
+ticked over SNMP**. Each host is asked for its SNMP system group: its own
+name, who made it (from the maker's number in its `sysObjectID`), and the
+model and serial it reports in the standard ENTITY-MIB. Hosts are asked a
+few at a time with a short wait each, and every host asked is written to
+the audit ledger and the credential's use log.
+
+What a host says fills the *Name*, *Manufacturer* and *Model* columns where
+nothing better was known; hover a value to see it came from SNMP. A name the
+network gave, a manufacturer from the MAC, and a model or serial a crawl
+recorded are never replaced. **Add to diagram** draws a host as the kind of
+device SNMP says it is, and a host that answered SNMP is offered to
+**Discover devices** even with no SSH or Telnet open.
+
+On a large sweep the button counts the hosts done, and **Stop** beside it
+(or in the job list) stops asking. No further host is sent the credential,
+and what the hosts already asked said is kept.
 
 A sweep only sees hosts on this segment for MAC purposes — ARP does not cross
 a router — so a routed sweep shows a dash rather than the gateway's address.
@@ -1000,8 +1021,13 @@ result fills the same table and review
 below. **Classic crawler** is the older engine, kept while the collector meets
 the rest of your estate; the rest of this section describes it. The controls
 it alone reads — At once, Give up after, Retries, Also read from each device —
-say so beside them when the collector is chosen; Telnet, the second login and
-the device classes work with either engine.
+carry a *Classic crawler* tag when the collector is chosen; Telnet, the second
+login and the device classes work with either engine. Under **Advanced**, three
+short lists say what both engines use, what only the collector uses and what
+only the classic crawler uses, the engine chosen marked. The collector works on
+four devices at once, so its push-factor tick stays off: for devices behind Duo
+or another push factor, choose the classic crawler, which logs in one at a
+time when that is ticked.
 
 **Reach devices by hopping through the ones that found them.** Tick this on
 the Discover form and either engine, instead of opening an SSH session
@@ -1225,12 +1251,14 @@ stops a fault from scanning a network in a loop.
 
 ## Run a crawl the way your estate needs
 
-**Seeds.** **Seed devices** takes several at once: addresses or hostnames,
-separated by commas. With the collector a seed is a device; a range is refused,
-with a pointer to Ping sweep or the classic crawler, because the collector
-visits one device at a time. The classic crawler also takes ranges up to a /20,
-first narrowed to the addresses that accept a connection on the login port.
-**From CSV…** adds the address column of a spreadsheet.
+**Seeds.** **Seed devices** takes several at once: addresses, hostnames or
+ranges up to a /20, separated by commas. Both engines first check a range on
+the login port and log in only to the addresses that answer. The collector
+checks every address of a range you named, whatever the subnet limit says,
+and collects what answers in the range's place; a larger range refuses the run,
+so split it or tick its subnet's **Scan** box instead. The collector works on
+as many devices at once as **At once** says. **From CSV…** adds the address
+column of a spreadsheet.
 
 **How it runs** — the classic crawler's controls; with the collector only the
 hop limit, the subnets and the logins named above apply, and the header counts
@@ -1514,7 +1542,11 @@ outright. The project file never holds the password, which is why it can be
 handed to somebody else.
 
 **Before and after.** **Dry run** shows what a run would do — seeds, logins,
-limits, commands — without sending anything. **Profile** saves the whole form
+limits, commands — without sending anything. Under the collector it lists each
+seed's logins in the order the collector offers them and says that the commands
+are each device's catalog's, known only once the device is recognised; its
+**Preview the plan** logs in to each seed, recognises it and asks what it can do,
+sends nothing else, and keeps the plan as a run under Advanced. **Profile** saves the whole form
 under a name (never a password) to use again.
 
 **What it found.** **Findings** lists loops nothing blocks, duplicate MACs,
@@ -1621,6 +1653,34 @@ merge** and **Hierarchy** sit above the table and start from the subnet
 chosen; **Addresses** again comes back to the table. **Utilisation** and
 **History** are the other two views, and the sites, tenants and custom
 fields are behind the cog at the top right.
+
+**The register and the runs a project keeps.** A ping sweep is kept with
+its project when it ends, beside the crawls and collection runs, and a
+project keeps its ten newest sweeps. **Hierarchy** offers three things
+from them, and none changes the register until you say so:
+
+- **From a kept run** plans what a crawl, a collection run or a sweep saw
+  into the register, the newest by default and any kept one by choice.
+  An address the register already holds is counted and left as it is,
+  and what is added says it was observed, not allocated. One Undo takes
+  it all back.
+- **Check against kept runs** reads every kept run and lists held
+  addresses answering with a MAC other than the one they are held for,
+  addresses that answered with two MACs in one run, and held addresses
+  that none of the last few runs that could have heard them did. A run
+  could have heard an address when it ran to its end and swept its subnet,
+  or heard something else in that subnet. This is a report: an address
+  that went quiet is never released. Nothing of it is stored; it is
+  worked out from the kept runs each time.
+- **Compare sweeps** sets a kept sweep against the one before it of the
+  same subnets, and lists what is new, what is gone and what answers with
+  another MAC, with **Export CSV**.
+
+In the address table, `seen:<30d` keeps what a kept run heard in the last
+thirty days, `seen:>30d` what it has not (hours `h` and weeks `w` work
+too), and `seen:never` what no kept run heard. Two DHCP pools that
+overlap, and an address held by hand inside a pool, are listed at the top
+of **Hierarchy**.
 
 **Filter.** **Filter** on the canvas toolbar dims everything that does not match —
 device type, vendor, role, tag, health, how it was discovered, VLAN, subnet or
@@ -2223,6 +2283,20 @@ Python collector carries every session unless you choose otherwise.
 - Turned off again, every kind of device goes back to the Python collector
   at the next collection. Your choices per kind of device are kept for when
   you turn it on again.
+- Several kinds of device can be changed at once: tick them in the list (or
+  tick none for every one), then press **To the Rust session engine** or
+  **Back to each catalog’s default**. Moving them to the Rust engine asks
+  first, saying how many have not met a real device yet. The change is made
+  whole or, if refused, not at all.
+- On, **Discover → Advanced** also offers **Session engine for this run**:
+  as in Settings, the Rust session engine for every device, or the Python
+  collector for every device. It applies to that run alone (Discover with
+  the Corelens collector, and the Collect form under it) and is never kept;
+  with the Rust engine, the first identification of each device goes
+  through it too.
+- On, the Discover form offers **Older SSH algorithms for these devices
+  only** whenever the collector is chosen. Only devices whose kind is on
+  the Rust session engine use it; the Python collector ignores it.
 - **Compare period** lists, per kind of device, the runs that compared the
   two engines. It stays readable, with **Export** and **Clear**, whether the
   switch is on or off.
