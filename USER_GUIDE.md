@@ -71,7 +71,8 @@ The first time Corelens opens there are three ways in:
 - **Import a project** someone exported.
 
 Once you have projects of your own the screen lists them instead, with
-**Create project** and **Import project** above the list.
+**Create project**, **Import projects** and **Export projects** above the
+list.
 
 To see the app working immediately, pick one of the four samples — each card
 shows the network it draws. They use documentation address ranges plus
@@ -1190,6 +1191,11 @@ which technology holds it together — StackWise, VSF, VSX, Virtual Chassis —
 and lists its members with their numbers, roles and serials. It is drawn with
 the **stacked glyph** — its symbol doubled, one box behind the other.
 
+A collection that reads a firewall's HA status (a FortiGate cluster, ASA
+failover, a PAN-OS pair) or a vPC, MLAG or VSX pair draws each box with the
+stacked glyph too, and the inspector names the cluster or pair and the other
+boxes in it.
+
 Discovery cannot see every pair, so the device inspector has an **HA pair or
 cluster** checkbox. Tick it on a firewall pair, a cluster or a stack not yet
 crawled and that device draws stacked too. A re-crawl never unticks it.
@@ -2200,7 +2206,7 @@ holds. Untick any you don't want, then:
   **Undo** takes the whole import back. Saved credentials don't come this
   way.
 - **Open as a separate project** saves and closes this project, then opens
-  the file as a project of its own, the same as **Import project** on the
+  the file as a project of its own, the same as **Import projects** on the
   start screen. If the file carries saved credentials, it asks for their
   passphrase there.
 
@@ -2214,10 +2220,29 @@ plugged in. Walk with `-On` for the most complete result.
 
 ## Move a project to another machine
 
-Export the `.corelens` package, copy it over, and use **Import project** on the
+Export the `.corelens` package, copy it over, and use **Import projects** on the
 start screen, or **Import… ▸ From a project** inside a project to add its pages
 to that one. Diagram, metadata, probes and health rules come across. Event
 history does not — it stays with the machine that recorded it.
+
+**Several projects at once.** On the start screen, **Export projects** writes
+the projects you tick (every one to begin with) into one folder you choose, in
+one of three forms:
+
+- **Project packages (.corelens), without saved credentials**, one file each.
+- **Project packages with saved credentials**: each file carries the saved
+  credentials that project refers to, still encrypted; whoever opens one needs
+  your vault passphrase. The vault must be unlocked.
+- **Folders for version control**: a folder each with `project.corelens` and a
+  readable `project.yaml`, for Git. Never with saved credentials.
+
+A name already in the folder is never written over: the new one gets `-2`.
+**Import projects** takes one file or several. One file is imported as before
+and opens. Several are listed first, with any that is not a Corelens project
+said so; the passphrase is asked once for those carrying saved credentials,
+the workspace once for all of them, and they are brought in without opening.
+A file whose credentials the passphrase does not open comes in without them,
+and the list afterwards says so.
 
 **Its workspace goes with it by name.** A package, a folder export and the
 shared folder's copy say which workspace the project was in, whether local
@@ -2305,11 +2330,14 @@ Settings are kept in two places, by whose they are.
 ### Session engines: the Rust session engine, off unless you turn it on
 
 **Settings → Session engines** (the application's Settings, on the start
-screen) decides what carries a collection's sessions to each device. The
-Python collector carries every session unless you choose otherwise.
+screen) decides what carries a collection's sessions to each device. Each
+kind of device has a default engine, marked **(default)** in the list: the
+Rust session engine for every kind of device, the first identification of
+each device included. The default carries its sessions unless you choose
+otherwise.
 
 - At the top is **Let me use the Rust session engine**, off by default.
-  Off, every kind of device uses the Python collector, the engine per kind
+  Off, every kind of device uses its default engine, the engine per kind
   of device cannot be changed, and the Collect form does not offer a
   comparison. It is a setting of this computer, turned on only by your
   click: no assistant, import or project can turn it on.
@@ -2319,13 +2347,13 @@ Python collector carries every session unless you choose otherwise.
   the collection's own, then a second through the other engine sending the
   same commands. A change of the switch applies to the next collection; no
   restart is needed.
-- Turned off again, every kind of device goes back to the Python collector
+- Turned off again, every kind of device goes back to its default engine
   at the next collection. Your choices per kind of device are kept for when
   you turn it on again.
 - Several kinds of device can be changed at once: tick them in the list (or
   tick none for every one), then press **To the Rust session engine** or
   **Back to each catalog’s default**. Moving them to the Rust engine asks
-  first, saying how many have not met a real device yet. The change is made
+  first. The change is made
   whole or, if refused, not at all.
 - On, **Discover → Advanced** also offers **Session engine for this run**:
   as in Settings, the Rust session engine for every device, or the Python
@@ -2433,8 +2461,19 @@ this project** has **Clear this project’s chat**.
 **Changes wait for you.** When the chat wants to change a device it
 proposes the change, and the approval dialog opens over the window, with
 **Open approval** in the chat if you closed it. The dialog shows the
-commands as they will be entered, the predicted difference against the
-running configuration, the risk and the rollback. A line that could cut
+commands, then **Exactly what is typed on the device, in order**: every
+line the push will send, marked read, mode, change or commit, from the
+line that opens configuration mode to the commit with its timer. It also
+shows the predicted difference against the running configuration, the
+risk and the rollback. On Junos and IOS XR the lines are first typed into
+the device's candidate configuration when the change is proposed. The
+device's own diff is read and shown, and the candidate is then discarded,
+so nothing is committed before you approve. A line the device refuses
+there stops the proposal before it reaches you. A line that could run a
+command or leave the candidate is never typed before approval; the
+dialog then says that no trial was run. Arista EOS runs privileged
+commands from configuration mode, so nothing is typed on it before
+approval. A line that could cut
 the device off or restart it needs the device's name typed before
 **Approve** works. **Deny** refuses it. Saving the configuration is always
 a proposal of its own. A proposal not decided in time counts as denied:
@@ -2531,7 +2570,7 @@ keychain. Test connection and Refresh models send the key to the
 provider's address and nothing of your project; they are not asked about
 first.
 
-**Limits.** One answer may use at most 15 tools; past that the model is
+**Limits.** One answer may use at most 40 tools; past that the model is
 told to answer with what it has. A tool's output longer than 12,000
 characters is cut before it is sent, its beginning and end kept and the cut
 said. A request a provider turns away as busy or too frequent is tried
